@@ -7,11 +7,6 @@
     <uses-permission android:name="android.permission.CAMERA" />
     <!-- custom recipes: one file each in RECIPES on the memory card -->
     <uses-permission android:name="android.permission.WRITE_EXTERNAL_STORAGE" />
-    <!-- Transfer to phone: the camera's hotspot (Wi-Fi Direct) and an HTTP server for Recipe Lab Studio -->
-    <uses-permission android:name="android.permission.INTERNET" />
-    <uses-permission android:name="android.permission.ACCESS_WIFI_STATE" />
-    <uses-permission android:name="android.permission.CHANGE_WIFI_STATE" />
-    <uses-permission android:name="android.permission.ACCESS_NETWORK_STATE" />
     <!-- picture profile at boot: ScalarA's DAConnectionManagerService sends its own boot event -->
     <uses-permission android:name="android.permission.RECEIVE_BOOT_COMPLETED" />
     <application android:label="@string/app_name" android:icon="@drawable/ic_launcher">

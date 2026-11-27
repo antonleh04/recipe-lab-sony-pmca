@@ -70,9 +70,9 @@ final class Params {
     static final int N = ROW_ID.length;
 
     /** a row's name as its chip shows it, in the display language; ROW_NAME is the English */
-    static String rowName(int row) { return Lang.label("row_" + Lang.slug(ROW_NAME[row]), ROW_NAME[row]); }
+    static String rowName(int row) { return ROW_NAME[row]; }
     /** a quality as the chip and the messages show it, in the display language; Q_LABEL is the English */
-    static String qualityLabel(int q) { return q >= 0 && q < Q_LABEL.length ? Lang.label("quality_" + Lang.slug(Q_LABEL[q]), Q_LABEL[q]) : "?" + q; }
+    static String qualityLabel(int q) { return q >= 0 && q < Q_LABEL.length ? Q_LABEL[q] : "?" + q; }
     /** chip display / navigation order (quality first) */
     static final int[] ORDER = { R_QUAL, R_LOOK, R_STYLE, R_SAT, R_CON, R_SHARP, R_PE, R_SUB, R_WBMODE, R_KELVIN, R_AB, R_GM, R_EV, R_DRO,
             R_GAMMA, R_GAMUT, R_BLACK, R_BGAMMA, R_BRANGE, R_KNEE, R_KSLOPE, R_CSAT, R_PHASE, R_SCURVE };   // R_PP has no chip
@@ -382,16 +382,13 @@ final class Params {
 
     /** the same check, one line per slot, as it is written to the file a compatibility report can quote — in English, always */
     static String lockLines(List<Integer> ids, int[] attrs) {
-        int was = Lang.use(Lang.EN);
-        try {
-            StringBuilder s = new StringBuilder();
-            for (int i = 0; i < ids.size(); i++) {
-                int id = ids.get(i);
-                s.append(String.format("%08x", id)).append(' ').append(slotName(id)).append(' ')
-                 .append(attrs[i] < 0 ? "attr=?" : "attr=" + attrs[i] + (slotLocked(attrs[i]) ? " READ_ONLY" : "")).append('\n');
-            }
-            return s.toString();
-        } finally { Lang.use(was); }
+        StringBuilder s = new StringBuilder();
+        for (int i = 0; i < ids.size(); i++) {
+            int id = ids.get(i);
+            s.append(String.format("%08x", id)).append(' ').append(slotName(id)).append(' ')
+             .append(attrs[i] < 0 ? "attr=?" : "attr=" + attrs[i] + (slotLocked(attrs[i]) ? " READ_ONLY" : "")).append('\n');
+        }
+        return s.toString();
     }
 
     /** stages a recipe over the current edit values (WB is left alone when the recipe says so); quality is the caller's */

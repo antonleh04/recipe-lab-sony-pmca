@@ -40,8 +40,7 @@ final class CardLog {
     static final int MAX_BYTES = 64 * 1024;
 
     /** the kinds of line, padded so the messages line up */
-    static final String OPEN = "OPEN", STATE = "STATE", WRITE = "WRITE", FAIL = "FAIL", PREVIEW = "PREVIEW", SHOOT = "SHOOT", CRASH = "CRASH", INFO = "INFO",
-            TRANSFER = "TRANSFER", QR = "QR";
+    static final String OPEN = "OPEN", STATE = "STATE", WRITE = "WRITE", FAIL = "FAIL", PREVIEW = "PREVIEW", SHOOT = "SHOOT", CRASH = "CRASH", INFO = "INFO";
 
     /** the logs folder under a card root; null without a card */
     static File dir(File cardRoot) { return cardRoot == null ? null : new File(new File(cardRoot, DIR), SUB); }
@@ -109,8 +108,8 @@ final class CardLog {
      * camera holds it (ACTIVE / PREVIEW) and whether its values were changed (EDITED), the display language, and the
      * user's own recipes and marks.
      */
-    static String app(String recipe, boolean active, boolean edited, String language, int customs, List<String> skipped, int favorites) {
-        return "recipe " + recipe + (active ? "  ACTIVE" : "  PREVIEW") + (edited ? " EDITED" : "") + "  ·  language " + language
+    static String app(String recipe, boolean active, boolean edited, int customs, List<String> skipped, int favorites) {
+        return "recipe " + recipe + (active ? "  ACTIVE" : "  PREVIEW") + (edited ? " EDITED" : "")
                 + "  ·  custom recipes " + customs + (skipped.isEmpty() ? "" : " (skipped: " + join(skipped) + ")")
                 + "  ·  favorites " + favorites;
     }

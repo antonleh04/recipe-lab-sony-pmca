@@ -34,7 +34,7 @@ final class RecipeFormatV3 implements RecipeFormat {
     }
 
     /**
-     * The profile's keys and values in file order, as a file writes them (and {@link ProfileLog}'s lines): just
+     * The profile's keys and values in file order, as a file writes them: just
      * {@code gamma: off} for no profile.
      */
     static String[][] profileValues(IspProfiles.Look look) {

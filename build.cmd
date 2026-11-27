@@ -26,7 +26,7 @@ echo       rlisp (picture-profile root helper)
 "%ANDROID_NDK%\toolchains\arm-linux-androideabi-4.9\prebuilt\windows-x86_64\bin\arm-linux-androideabi-gcc.exe" -std=gnu11 -march=armv7-a -marm -O2 -Wall -Werror -nostdlib -static -ffreestanding -fno-builtin -fno-pic -fno-stack-protector -Wl,-Ttext-segment=0x10000 -Wl,-e,_start -s -o out\apklib\lib\armeabi\librlisp.so jni\rlisp\rlisp.c || exit /b 1
 
 echo [1/7] aapt R.java
-"%BT%\aapt.exe" package -f -m -J out\gen -M AndroidManifest.xml -S res -A assets -I "%AJ%" || exit /b 1
+"%BT%\aapt.exe" package -f -m -J out\gen -M AndroidManifest.xml -S res -I "%AJ%" || exit /b 1
 echo [2/7] javac
 "%JAVA%\javac.exe" -encoding UTF-8 --release 8 -Xlint:-options -cp "%AJ%" -d out\classes out\gen\com\voxivoid\recipelab\R.java src\com\voxivoid\recipelab\*.java src\com\voxivoid\recipelab\transfer\*.java src\io\nayuki\qrcodegen\*.java src\com\google\zxing\*.java src\com\google\zxing\common\*.java src\com\google\zxing\common\detector\*.java src\com\google\zxing\common\reedsolomon\*.java src\com\google\zxing\qrcode\*.java src\com\google\zxing\qrcode\decoder\*.java src\com\google\zxing\qrcode\detector\*.java || exit /b 1
 echo [3/7] d8
@@ -36,7 +36,7 @@ for /r out\classes %%f in (*.class) do set CLASSES=!CLASSES! "%%f"
 "%JAVA%\java.exe" -cp "%BT%\lib\d8.jar" com.android.tools.r8.D8 --release --min-api 10 --lib "%AJ%" --output out\dex !CLASSES! || exit /b 1
 endlocal
 echo [4/7] aapt package + dex + native lib
-"%BT%\aapt.exe" package -f -M AndroidManifest.xml -S res -A assets -I "%AJ%" -F out\unaligned.apk || exit /b 1
+"%BT%\aapt.exe" package -f -M AndroidManifest.xml -S res -I "%AJ%" -F out\unaligned.apk || exit /b 1
 pushd out\dex
 "%BT%\aapt.exe" add ..\unaligned.apk classes.dex || exit /b 1
 popd

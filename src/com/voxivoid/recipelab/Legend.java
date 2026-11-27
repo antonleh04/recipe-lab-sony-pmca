@@ -30,7 +30,7 @@ public class Legend {
         keyText.setColor(0xCCFFFFFF); keyText.setTextAlign(Paint.Align.CENTER); keyText.setFakeBoldText(true);
     }
 
-    /** the labels' typeface: the display language's ({@link UiFont}); the key caps keep the camera's */
+    /** the labels' typeface; the key caps keep the camera's */
     public void setTypeface(Typeface tf) { text.setTypeface(tf); }
 
     private static final Path STAR = new Path();

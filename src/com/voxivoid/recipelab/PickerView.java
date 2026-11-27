@@ -51,7 +51,7 @@ public class PickerView extends View {
     /** what the key probe found; until it is set only the universal keys are named */
     public void setCaps(Keys.Caps k) { caps = k; invalidate(); }
 
-    /** the display language's typeface ({@link UiFont}) */
+    /** the text's typeface */
     public void setTypeface(Typeface tf) { head.setTypeface(tf); item.setTypeface(tf); small.setTypeface(tf); legend.setTypeface(tf); invalidate(); }
 
     /**

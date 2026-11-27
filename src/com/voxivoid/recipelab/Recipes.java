@@ -69,8 +69,8 @@ public class Recipes {
      * Chip / HUD labels in the display language, with a "?n" fallback for an unidentified or out-of-table stored value.
      * STYLE_LABEL and PE_LABEL are the English; a translation keys them by the runtime name (see {@link Lang}).
      */
-    public static String styleLabel(int v) { return styleKnown(v) ? Lang.label("style_" + Lang.slug(STYLE_NAMES[v]), STYLE_LABEL[v]) : "?" + v; }
-    public static String peLabel(int v) { return v >= 0 && v < PE_LABEL.length ? Lang.label("effect_" + Lang.slug(PE_KEYS[v]), PE_LABEL[v]) : "?" + v; }
+    public static String styleLabel(int v) { return styleKnown(v) ? STYLE_LABEL[v] : "?" + v; }
+    public static String peLabel(int v) { return v >= 0 && v < PE_LABEL.length ? PE_LABEL[v] : "?" + v; }
     /** effect sub-parameter (tint / tone / hue / mode): runtime key, stored slot, value names — index = stored byte */
     public static String subKey(int pe) { switch (pe) { case 5: return "pe-soft-high-key-effect"; case 1: return "pe-toy-camera-effect"; case 6: return "pe-part-color-effect"; case 3: return "pe-posterization-effect"; default: return null; } }
     public static int subId(int pe) { switch (pe) { case 5: return 0x010709d8; case 1: return 0x010706f3; case 6: return 0x010706ee; case 3: return 0x010706ef; default: return 0; } }
@@ -97,7 +97,7 @@ public class Recipes {
     public static String subLabel(int pe, int sub) {
         String[] v = subValues(pe);
         if (v == null) return null;
-        return sub >= 0 && sub < v.length ? Lang.label("sub_" + Lang.slug(v[sub]), v[sub].replace("posterization-", "")) : "?" + sub;
+        return sub >= 0 && sub < v.length ? v[sub].replace("posterization-", "") : "?" + sub;
     }
     /** DRO: 0 off, 1..5 level, 6 auto */
     public static final int DRO_OFF = 0, DRO_AUTO = 6;
@@ -264,9 +264,9 @@ public class Recipes {
     // ---- names on screen: the display language's, where it has one. The canonical English above stays the identifier
     // that favorites, the sample manifest and the tests use, so a change of language never loses a mark.
     /** a recipe's name as the panel and the list show it; a custom recipe's is the user's own, never translated */
-    public static String displayName(Recipe r) { return r.isCustom() ? r.name : Lang.label("recipe_" + Lang.slug(r.name), r.name); }
+    public static String displayName(Recipe r) { return r.name; }
     /** the canonical name, shown small under a translated one; null when the display name is the canonical one */
     public static String originalName(Recipe r) { String d = displayName(r); return d.equals(r.name) ? null : r.name; }
     /** a brand as the list shows it, or "Custom" for a custom recipe */
-    public static String groupLabel(int g) { return g == CUSTOM ? Lang.t("group_custom") : Lang.label("group_" + Lang.slug(GROUPS[g]), GROUPS[g]); }
+    public static String groupLabel(int g) { return g == CUSTOM ? Lang.t("group_custom") : GROUPS[g]; }
 }

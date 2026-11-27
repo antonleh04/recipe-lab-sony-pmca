@@ -24,7 +24,7 @@ public class HintBar extends View {
     /** what the key probe found; until it is set only the universal keys are named */
     public void setCaps(Keys.Caps k) { caps = k; requestLayout(); invalidate(); }
 
-    /** the display language's typeface ({@link UiFont}); the labels themselves come from {@link Keys#hints} as it draws */
+    /** the labels' typeface; the labels themselves come from {@link Keys#hints} as it draws */
     public void setTypeface(Typeface tf) { legend.setTypeface(tf); requestLayout(); invalidate(); }
 
     @Override

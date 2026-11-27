@@ -43,7 +43,7 @@ public class KeyboardView extends View {
         rule.setColor(0x33FFFFFF);
     }
 
-    /** the display language's typeface ({@link UiFont}) */
+    /** the text's typeface */
     public void setTypeface(Typeface tf) {
         head.setTypeface(tf); field.setTypeface(tf); err.setTypeface(tf); label.setTypeface(tf); legend.setTypeface(tf);
         invalidate();

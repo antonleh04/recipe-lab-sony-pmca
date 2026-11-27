@@ -5,33 +5,9 @@
 <h1 align="center">Recipe Lab</h1>
 
 <p align="center">
-  Film simulations and camera looks for the <b>Sony</b> cameras that support <b>PlayMemories Camera Apps</b>, stored in the camera itself.<br>
-  <sub>
-    <img src="https://img.shields.io/github/v/release/voxivoid/recipe-lab-sony-pmca?label=version" alt="version"> ·
-    <a href="https://recipelab.io">Website</a> ·
-    <a href="https://github.com/voxivoid/recipe-lab-sony-pmca/releases/latest/download/RecipeLab.apk">Download the app</a> ·
-    <a href="https://recipelab.io/recipes">See every recipe</a> ·
-    <a href="https://recipelab.io/studio">Recipe Lab Studio</a> ·
-    <a href="https://discord.gg/TuJrY4Ypc">Discord</a>
-  </sub>
-</p>
-
-<h3 align="center">Do you love this project? Leave a tip!</h3>
-
-<p align="center">
-  <a href="https://ko-fi.com/voxivoid"><img
-    src="https://img.shields.io/badge/Tip_on_Ko--fi-%E2%98%95-ff5e5b?logo=kofi&logoColor=white&style=for-the-badge"
-    alt="Tip on Ko-fi"></a>
-  <a href="https://github.com/sponsors/voxivoid"><img
-    src="https://img.shields.io/badge/Sponsor_on_GitHub-%E2%9D%A4-db61a2?logo=githubsponsors&logoColor=white&style=for-the-badge"
-    alt="Sponsor on GitHub"></a>
-</p>
-
-<p align="center">
-  <sub>
-    Recipe Lab is built and maintained by one person. Tips pay for keeping it maintained, for building new features,
-    and for buying the cameras it has to be tested on — I currently only own a Sony a6000.
-  </sub>
+  Film looks for the <b>Sony A6000</b> and other <b>PlayMemories</b> cameras, stored in the camera itself.<br>
+  <sub>A personal fork of <a href="https://github.com/voxivoid/recipe-lab-sony-pmca">Recipe Lab</a> by André Domingues:
+  fewer features, and looks that use the camera's image processor.</sub>
 </p>
 
 ---
@@ -49,8 +25,7 @@
   - [Making one](#making-one)
   - [The edit buttons](#the-edit-buttons)
   - [Rename, delete, favorite](#rename-delete-favorite)
-  - [Sharing](#sharing)
-- [Transfer to phone](#transfer-to-phone)
+  - [Files on the card](#files-on-the-card)
 - [What it changes](#what-it-changes)
 - [Uninstalling](#uninstalling)
 - [Troubleshooting](#troubleshooting)
@@ -65,13 +40,8 @@ Recipe Lab is a small app that runs on the camera itself — on Sony cameras tha
 as the A6000, A6300, A6500 and A7 II (see [Compatibility](#compatibility)). It comes with 76 colour recipes that
 recreate the looks of other cameras — Fuji film simulations, Ricoh GR image controls, Leica, Hasselblad, Canon and
 Nikon colour, Sony's newer Creative Looks — and of classic film stocks from Kodak, Fuji, Cinestill, Agfa and Ilford.
-You can also make your own, and share them. On the A6000 and [some other bodies](#picture-profiles) it also adds
+You can also make your own. On the A6000 and [some other bodies](#picture-profiles) it also adds
 [picture profiles](#picture-profiles): S-Log2, S-Log3, HLG and more, with the adjustments of Sony's Picture Profile menu.
-
-**Recipe Lab has a phone app too.** [**Recipe Lab Studio**](https://recipelab.io/studio) develops your RAWs on iPhone,
-iPad and Android with these same looks, plus the film grain and mist a camera cannot do. The camera sends it photos
-and recipes over Wi-Fi ([Transfer to phone](#transfer-to-phone)), so a look you made on the camera is on the phone,
-and a look you made on the phone is on the camera. The camera app stays what it is: the looks, stored in the camera.
 
 You turn the wheel, watch the live image change, press a button. From then on the camera shoots that way in **every
 mode**, photo and video, with the app closed. Turn it off and on, it is still there.
@@ -205,10 +175,10 @@ Sony's own app store did before it closed.
   pip install -r requirements.txt
   ```
 
-**2. Download the app:** [`RecipeLab.apk`](https://github.com/voxivoid/recipe-lab-sony-pmca/releases/latest/download/RecipeLab.apk)
-— that link always serves the newest release, so it is the one to use. The
-[releases page](https://github.com/voxivoid/recipe-lab-sony-pmca/releases) has older versions and the
-version-stamped copies.
+**2. Get the app:** `RecipeLab.apk` from this fork's
+[releases page](https://github.com/antonleh04/recipe-lab-sony-pmca/releases), or build it yourself
+([docs/DEVELOPMENT.md](docs/DEVELOPMENT.md#building)). It is signed with a different key than the original Recipe
+Lab, so remove that one first (`Application Management → Manage and Remove`); your custom recipes stay on the card.
 
 **3. Prepare the camera.** Battery charged, memory card inside. In the camera menu go to
 `Setup (toolbox icon) → USB Connection` and choose **Mass Storage**. Turn the camera on and plug it into the computer.
@@ -286,13 +256,9 @@ Open **Recipe Lab** from the Application List. The live view shows the look. The
 
 **Menu** — **hold MENU**
 
-- **Browse recipes** · **New recipe** · **Transfer to phone** · **Sync recipes** · **Panel visibility** · **Language** · **Reset settings** ·
-  **Save a bug report** · **About** · **Developer**.
+- **Browse recipes** · **New recipe** · **Panel visibility** · **Reset settings** · **Save a bug report** · **About** ·
+  **Developer**.
 - **New recipe** saves the camera's current settings as a [custom recipe](#custom-recipes).
-- **Transfer to phone** sends your photos to the phone over Wi-Fi — see [Transfer to phone](#transfer-to-phone).
-- **Sync recipes** opens the same Wi-Fi link for custom recipes: [Recipe Lab Studio](https://recipelab.io/studio) copies the ones the phone lacks
-  and sends the ones the card lacks. Leave the page with MENU and they are under Custom.
-- Languages: *Auto*, English, 简体中文, 繁體中文, 日本語, 한국어, Tiếng Việt.
 
 ## Picture profiles
 
@@ -325,8 +291,8 @@ a Sony Picture Profile menu does:
 The profile covers live view, photos and video, and shows as you change the chips. It lives in the camera's memory
 only, so the app puts it back by itself at every power-on, without being opened: for up to a minute after switching
 on, live view can show the normal look before the profile returns. It shapes the JPEG and video, never the RAW. DRO and the style's own contrast reshape the
-picture too, so the built-in profiles turn DRO off. A recipe with a profile can be shared like any other. A
-Recipe Lab Studio or app version from before profiles skips its file rather than read half of it.
+picture too, so the built-in profiles turn DRO off. An app version from before profiles skips a recipe file
+that has one rather than read half of it.
 
 ## Custom recipes
 
@@ -356,15 +322,8 @@ Leaving a changed recipe asks first: **Discard** or **Cancel**.
 - In the brand list, **hold MENU** on a custom recipe → **Rename** or **Delete**.
 - **Hold centre** → favorite, as on any recipe.
 
-### Sharing
+### Files on the card
 
-- **Share:** in the brand list, **hold MENU** on a custom recipe → **Share**. Pick a shape (4:5, 1:1, 9:16), then
-  **Save image** (a picture with the settings and a QR code, in playback like a photo) or **Show QR code** (on the
-  screen, for someone next to you). A phone with [Recipe Lab Studio](https://recipelab.io/studio) adds the recipe by
-  scanning the code; anywhere else the link shows the recipe on recipelab.io.
-- **Links:** each recipe's link is in `RECIPES/LINKS.TXT` on the card, to copy into a chat or a post.
-- **Add a shared recipe:** **hold MENU** → **Read Recipe QR Code**, then press the shutter with the code in the frame.
-  The photo it takes is deleted once the code is read.
 - Each recipe is a small YAML file in `RECIPES` on the card — e.g. `RECIPES/GOLDENHO.YML`.
 - **Export:** connect the camera as *Mass Storage*. Copy the files out.
 - **Import:** copy a file into `RECIPES`. Keep its name short: up to 8 letters, then `.YML`. Reopen the app.
@@ -382,30 +341,6 @@ exposure: +0.7               # -5.0 .. +5.0 in thirds
 - **Formatting the card deletes them.** Back up `RECIPES` first.
 
 Full file format: [docs/DEVELOPMENT.md](docs/DEVELOPMENT.md#custom-recipes).
-
-## Transfer to phone
-
-Send RAWs and JPEGs from the memory card to your phone over Wi-Fi. No cable, no computer, no router: the camera
-makes its own Wi-Fi network.
-
-You need **[Recipe Lab Studio](https://recipelab.io/studio)** on the phone: it lists the photos by their previews and
-pulls the ones you want, then develops them with your Recipe Lab looks, film grain and mist. It also sees your custom
-recipes in `RECIPES`, and sends its own back: see **Sync recipes** in the [menu](#how-to-use).
-
-1. **Hold MENU → Transfer to phone.** The camera starts its Wi-Fi; after a few seconds the page says **Ready** and
-   shows the network's name and password in large type.
-2. On the phone, join that Wi-Fi network with that password.
-3. In Recipe Lab Studio: **Import → From camera (Wi-Fi) → Already on the camera's Wi-Fi**.
-4. Leave the camera on that page while the phone imports. It will not switch itself off.
-
-**MENU** stops it: the transfer ends, the camera's Wi-Fi goes off, auto power-off comes back. Leaving the app any
-other way stops it too.
-
-- **Speed:** about **1 MB/s** — roughly 25 s for a 24 MP RAW. Previews are small, so browsing is quick. Pull the full
-  RAWs only for the photos you keep.
-- **If it says Error**, the line under the card says why. Check Airplane Mode is off, press MENU and open Transfer to
-  phone again.
-- **Nothing is changed on the card.** The phone can only read.
 
 ## What it changes
 
@@ -479,7 +414,7 @@ release flow are all enforced by CI.
 
 ## Credits
 
-**Author:** [André Domingues (voxivoid)](https://github.com/voxivoid) — reverse engineering of the A6000 settings
+**Original author:** [André Domingues (voxivoid)](https://github.com/voxivoid) — reverse engineering of the A6000 settings
 store (backup IDs, PP flag behaviour, colour-matrix measurement), the app, the recipes, the icon.
 
 **Huge thanks to [ma1co](https://github.com/ma1co).** None of this would exist without his years of work reverse
@@ -512,10 +447,6 @@ Ilford, Cinema…). The values in this app are re-derived for what the A6000 can
 License: [GPL-3.0](LICENSE), © 2026 André Domingues. Releases up to and including v1.7.0 were published under MIT.
 OpenMemories-Platform: MIT, © 2017 ma1co.
 [bionz-x-research](https://github.com/ivica00/bionz-x-research) (approach for the picture profiles): MIT, © 2026 ivica00.
-[QR Code generator](https://www.nayuki.io/page/qr-code-generator-library) (`src/io/nayuki/qrcodegen`): MIT, © Project Nayuki.
-[ZXing](https://github.com/zxing/zxing) 3.3.3, the QR code reader subset (`src/com/google/zxing`): Apache-2.0, © ZXing authors
-(patched where the camera's Java lacks a call, marked "Recipe Lab:" in the source).
-Inter, Archivo and Space Mono, cut for the recipe card (`assets/fonts/Card*.ttf`): SIL OFL 1.1, © their project authors.
 
 Additional term under GPL-3.0 section 7(b): any copy or modified version must preserve the attribution
 "Based on Recipe Lab by André Domingues" in its source notices and, where it has an interactive user interface, in

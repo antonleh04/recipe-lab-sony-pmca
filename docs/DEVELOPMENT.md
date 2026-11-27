@@ -14,7 +14,6 @@ see [CONTRIBUTING.md](CONTRIBUTING.md).
 - [Exit rule](#exit-rule)
 - [Live preview](#live-preview)
 - [Custom recipes](#custom-recipes)
-- [Transfer to phone](#transfer-to-phone)
 - [Keys on every body](#keys-on-every-body)
 - [Developing on WSL](#developing-on-wsl)
 - [Building](#building)
@@ -44,23 +43,9 @@ src/com/voxivoid/recipelab/
   RecipeFormats.java           the custom recipe file's versions: which RecipeFormat reads a file (its format line) and
                                which writes one (the newest); RecipeFormat.java is a version, RecipeFormatV1.java format 1,
                                RecipeFormatV2.java format 2 (format 1 plus the camera family)
-  RecipeShare.java             a recipe as a share link / QR code (Recipe share code); io/nayuki/qrcodegen draws the QR
-  QrScan.java                  Read Recipe QR Code: a code in a frame or a photo (com/google/zxing), what it holds, the
-                               pictures a shutter press added (to read, then delete) — no Android, covered by test/
-  QrView.java                  Canvas-drawn QR screens: a recipe's code, the scanner's frame, the black cover with its
-                               ring, Share's card with its rows
-  RecipeCardLayout.java        the picture Share saves: shapes, where everything goes, what it says (Recipe Lab Studio's
-                               numbers) — no Android, covered by test/; CardPainter.java draws it
-  Playback.java                a picture into playback as a photo the camera took (decode, scale, write rows, export) and
-                               a shot deleted the camera's way; NativePlayback.java + jni/playback.c, jni/canvas.c write
-                               the rows; ImageCanvas.java the sizes and memory checks — covered by test/
-  Dcf.java                     the camera's DCF folders: the JPEGs under DCIM, and the folder / file numbers the picture
-                               database files a photo under — no Android, covered by test/
   CardLog.java                 the shareable logs on the card, RECIPLAB/LOGS: LOG.TXT (opens, writes, failures, preview
                                values the camera did not keep, the shutter, crashes) and DIFF.TXT (the snapshot tool),
                                line format and roll-over — no Android, covered by test/
-  ProfileLog.java              RECIPLAB/PROFILES.TXT: which picture profile the camera held after which photo, for Recipe Lab
-                               Studio — no Android, covered by test/
   Library.java                 one index over the table's recipes and the custom ones after it: the wheel, the panel's
                                count — no Android, covered by test/
   NameEntry.java               the name editor: placeholder, capitals, delete, walking the keyboard grid — no Android,
@@ -71,20 +56,14 @@ src/com/voxivoid/recipelab/
                                keys a body has — pure functions, no Android, covered by test/
   KeyProbe.java                asks the camera which keys it has and which model it is (Sony classes by reflection);
                                every answer is null off the camera — no Android, covered by test/
-  Lang.java                    the display language: the Language row's choice, what Auto resolves to, and the lookup
-                               every word on screen goes through — no Android, covered by test/ (docs/LOCALIZATION.md)
-  TextEn.java                  the English text, key by key: the source, and what every other table falls back to
-  TextZhHans.java, TextZhHant.java   Simplified and Traditional Chinese, plus the recipe / brand / style names
-  TextJa.java, TextKo.java, TextVi.java   Japanese, Korean and Vietnamese, the same way
-  UiFont.java                  the typeface of each language: the camera's for English and Vietnamese, assets/fonts for the rest
+  Lang.java                    the lookup every word on screen goes through — no Android, covered by test/
+  TextEn.java                  the text, key by key
   res/raw/ids.txt              every settings entry of 16 bytes or less, used by the snapshot/diff tool
   PickerView.java              Canvas-drawn brand browser (All, Favorites, Custom, then the brands; an empty group says how to fill it)
   KeyboardView.java            Canvas-drawn name editor: the field and NameEntry's keyboard grid
   MenuView.java                Canvas-drawn full-screen list: the app menu, the developer menu (rows with drawn icons, DevTools.icons; some with a
                                value left / right change in place, between drawn arrows), and read-only pages
                                (About, the key logger)
-  TextFit.java                 text cut to a width with an ellipsis, or wrapped onto a few lines (MenuView's pages); the
-                               width comes from the caller's Paint — no Android, covered by test/
   Legend.java                  Canvas-drawn key icons and the favorite star, wrapped onto more lines when a row does not fit (Keys.lineCounts; camera font has no symbol glyphs).
                                Draws what Keys.hints builds: the four-way and the wheel are left out as self-evident,
                                a hold is its key's icon labelled "(hold)", and Fn, where the body has it, sits before
@@ -92,18 +71,14 @@ src/com/voxivoid/recipelab/
   StarView.java                the star next to the recipe name when it is a favorite
   HintBar.java                 legend view under the panel (uses Legend)
   NativeBackup.java            JNI: read / write / attr / sync
-  transfer/                    Transfer to phone (see Transfer to phone): the camera hotspot and the protocol 6 HTTP
-                               server for Recipe Lab Studio — no Android in it but Hotspot, HotspotP2p and TransferMode, covered by test/
-jni/jni.cpp                    Backup_read / Backup_write / Backup_sync_all via OpenMemories-Platform
+jni/jni.cpp                    Backup_read / Backup_write / Backup_sync_all via OpenMemories-Platform, and the root shell
 jni/platform/                  git submodule: ma1co/OpenMemories-Platform
 res/                           layout, shape drawables, launcher icon
-assets/fonts/                  the CJK fonts: Noto Sans CJK SC / TC / JP / KR cut down to what the tables use (OFL)
-test/com/voxivoid/recipelab/   JUnit tests for the camera-free classes (see Unit tests); transfer/ for the server
+test/com/voxivoid/recipelab/   JUnit tests for the camera-free classes (see Unit tests)
 test/com/sony/scalar/sysutil/  test doubles of the Sony classes KeyProbe reflects on
 build.sh                       the build: ndk-build, aapt, javac, d8, zipalign, apksigner
 build.cmd                      the same seven steps on Windows
-tools/                         version computation, bumping, the unit tests, the CI gates, the font subsetter, and
-                               transfer-host-server.sh (the transfer server on a desktop, for the phone app's tests)
+tools/                         version computation, bumping, the unit tests, the CI gates, and the picture-profile curve tools
 ```
 
 ## Settings slots
@@ -137,12 +112,10 @@ down or the wheel move, the centre button runs a row, a short MENU goes back a l
 |---|---|
 | **Browse recipes** | the brand list, as Fn opens it |
 | **New recipe** | the name editor, then the camera's current *stored* settings become a custom recipe ([Custom recipes](#custom-recipes)) |
-| **Transfer to phone** | a page of the menu that starts the camera's hotspot and serves the memory card for Recipe Lab Studio until MENU — [Transfer to phone](#transfer-to-phone) |
 | **Panel visibility** | a value — *Full* / *No keys* / *Label* / *Hidden* (`DevTools.PANELS`) — that left / right step through in place, wrapping, with the menu left open; centre steps forward. The same states trash cycles. *No keys* (`OV_QUIET`) is the full panel, chips and all (`Params.panelUp`), without the `HintBar` legend; closing the browser returns to it if it was left on it |
-| **Language** | a value — *Auto* / *English* / *简体中文* / *繁體中文* / *日本語* / *한국어* / *Tiếng Việt* — stepped the same way, kept in the app's preferences under `language` by code (`Lang.CODES`). The app redraws in it at once. *Auto* follows the camera's locale (`Lang.fromLocale`); each language's name is drawn in its own script and font. See [LOCALIZATION.md](LOCALIZATION.md) |
 | **Reset settings** | asks `DevTools.resetTitle()` (Cancel highlighted), then stages `Recipes.FACTORY` and stores it (`writeAll`, so the quality prompt still asks when it must). The same look as **Factory**, the first Sony recipe, which is in the list like the others (it was hidden once, and users went looking for it) |
-| **Save a bug report** | `saveReport()`: one file, `RECIPLAB/REPORT.TXT`, replaced on every save — the header, mode and `STATE` as of now, then the end of `LOG1.TXT` + `LOG.TXT` (48 KB), of `LOCKS.TXT`, `DIFF.TXT` and `KEYS.TXT` (8 KB each) and every camera parameter (`CardLog.report`). No card: a toast says so. Its fourth line, after the title, the `saved` timestamp and the header, is the app as shown (`CardLog.app`: the recipe, ACTIVE / PREVIEW, EDITED, the language, the custom recipes and any skipped file, the favorites), and the header carries the firmware (`KeyProbe.firmware`), so the bug form asks for this file and a description only, as most reporters are not developers |
-| **About** | the installed version (from `PackageManager` — never a string in the source, `tools/check-version.sh`), `model.name`, the firmware version (`ScalarProperties.getFirmwareVersion()`, `KeyProbe.firmware`), `version.platform`, and the source URL |
+| **Save a bug report** | `saveReport()`: one file, `RECIPLAB/REPORT.TXT`, replaced on every save — the header, mode and `STATE` as of now, then the end of `LOG1.TXT` + `LOG.TXT` (48 KB), of `LOCKS.TXT`, `DIFF.TXT` and `KEYS.TXT` (8 KB each) and every camera parameter (`CardLog.report`). No card: a toast says so. Its fourth line, after the title, the `saved` timestamp and the header, is the app as shown (`CardLog.app`: the recipe, ACTIVE / PREVIEW, EDITED, the custom recipes and any skipped file, the favorites), and the header carries the firmware (`KeyProbe.firmware`), so the bug form asks for this file and a description only, as most reporters are not developers |
+| **About** | the installed version (from `PackageManager` — never a string in the source, `tools/check-version.sh`), `model.name`, the firmware version (`ScalarProperties.getFirmwareVersion()`, `KeyProbe.firmware`), `version.platform`, the source URL, and the attribution GPL-3.0 section 7(b) asks for |
 | **Developer >** | the developer menu below |
 
 A row with a value (`DevTools.appValue` / `rowValue`) draws it at its right edge between two arrows, and the legend
@@ -265,25 +238,6 @@ How the profile survives a power cycle (boot event, keep-alive loop, the shell's
 [PICTURE-PROFILES.md](PICTURE-PROFILES.md) before changing `BootReceiver`, `IspProfiles.bootCommand` or the `isp*`
 code in `MainActivity`.
 
-**Which profile a photo was taken with.** The ISP is not in the maker notes, so a photo cannot say. `ProfileLog`
-keeps `RECIPLAB/PROFILES.TXT` (8.3, next to `LOGS/`): a head with `format: 1`, then one line per change: the time,
-`after=` the newest photo on the card then (`Dcf.newest`, folder-file, `none` for an empty card) and format 3's
-profile keys, e.g. `2026-11-26 14:03:27  after=100-8117 gamma=s-log3 color-mode=s-gamut3-cine ... s-curve=0`, or
-`gamma=off`. A photo numbered after a line's `after` was taken under it. The time is only for a person: `CardLog.now`
-is not always the clock Exif uses (an A6000 on summer time logged an hour ahead of its photos), so nothing matches on
-it. A line goes in on leaving the app (`onPause`: the stored profile, or off on a body that cannot run one) and at
-power-on (`BootReceiver`: what it sent, else off), only when the profile differs from the last line's, or when the
-newest photo is numbered below the last line's `after` (`none` too: the card's numbers started over, File Number
-Reset or its photos deleted), which starts the file again with the new line alone. `Dcf.newest` lists the highest
-folder only, so every exit can look. Past 16 KB the
-file keeps its last 100 lines; a file in a newer format is left alone. Recipe Lab Studio reads it on import (over
-Wi-Fi as `/files/RECIPLAB/PROFILES.TXT`, or over USB). `test/fixtures/profile-log-vectors.tsv`
-(`RECIPELAB_WRITE_GOLDEN=1 tools/test.sh ProfileLog`) is copied to Studio, which reads every line of it back. A new
-curve or colour mode needs no new `format` (Studio takes a line it cannot read as unknown, not wrong); a change to
-how a line is laid out does. Until the camera app next writes a line after the numbers start over, Studio
-sees the card's newest photo below the log's lines and takes them as from before it: those photos are unknown, never
-given an older profile.
-
 RAM only, on the bodies and firmware listed in `jni/rlisp/bodies.h` (see [Bodies](#bodies) below; the README's
 Picture profiles section says which have been tried). A picture profile is part of a recipe — the GAMMA chip and the nine after it — but its look goes to
 the ISP's SRAM, not to the settings store. On the A6000 3.21:
@@ -368,7 +322,6 @@ does not report its model is not supported.
 - `MainActivity.ispApply` writes the file, deletes the old log, runs the helper and polls the log every 250 ms for 5 s
   (`IspProfiles.result`). It runs one at a time, and a change made meanwhile runs next. Only a problem is said (a toast);
   every run goes to `LOG.TXT` with the look and the helper's log.
-- A profile recipe is shared as a version 2 share code (QR, link and `LINKS.TXT`); one without a profile stays version 1.
 
 - *Hold MENU → Save a bug report* first runs `librlisp.so probe` in `RECIPLAB/ISP/PROBE/` (read only: never writes a
   setter or the ISP) and puts its log in `REPORT.TXT` under `PROBE`. A body with no row gets a RAM search for the gamma
@@ -523,219 +476,6 @@ capital, then lower case; the shift cell gives one more capital. Names are uniqu
 is visible over USB Mass Storage, that a file a computer gave a long name is still read (through its 8.3 alias), that
 rename survives a power-off mid-save, and — as always — that a custom
 recipe picked, then power-cycled, is still the camera's look.
-
-## Recipe share code
-
-A custom recipe as a link, `https://recipelab.io/r#<code>`, for QR codes (`RecipeShare`). Recipe Lab Studio and
-recipelab.io read and write the same codes; `test/fixtures/recipe-share-vectors.tsv` is the same file in all three
-repos, and each one's tests run it. The `#` part never reaches a server. The code is base64url without padding (no
-`=`, and stray bits after the last byte refuse it) of the bytes below. The link is the same for every version: byte 0
-says how to read the rest, so a link once shared keeps working.
-
-**Assume every table grows.** A newer app will write recipes this one cannot hold. Telling that apart from a damaged
-code is the rule, in all three repos (`RecipeShare.needsNewerApp`, Studio's the same, `recipeCodeNeedsNewerApp` on
-the site): a version above the highest known, or a camera family not known, is *newer* — say "update the app", never
-"invalid" — and anything else wrong (out of range, truncated) is *invalid*. The recipe file's `format: N` above the
-highest known is likewise refused as *made by a newer Recipe Lab: update the app*. So a change that adds a value to a
-table (a style, effect, option, gamma, colour mode) is a new link version and, for files, a new format, plus a new
-protocol number so Studio knows the camera reads it; an old reader then says *update* instead of misreading. Writers use
-the oldest version that holds the recipe. `RecipeShareTest` pins each table's size and fails when one grows: that
-failure is the reminder. Add the new `newer` rows to the vectors file when you bump the version. Never reorder a table.
-
-| byte | value |
-|---|---|
-| 0 | version: 1 for a recipe without a picture profile, 2 for one with |
-| 1 | camera family: `0` `sony-creative-style`. Another family's link is refused (*made for other cameras*); its values after this byte are its own |
-| 2 | style, index in `RecipeShare.STYLES` — the runtime names in the order of the file's `style` comment, not the stored enum |
-| 3, 4, 5 | saturation, contrast, sharpness, plus 3 |
-| 6 | white balance: 0 auto, 1 keep, 25 .. 99 the kelvin / 100 |
-| 7, 8 | amber-blue, green-magenta, plus 7 |
-| 9 | exposure in thirds, plus 15 |
-| 10 | DRO: 0 off, 1 .. 5, 6 auto |
-| 11 | effect, index in `Recipes.PE_KEYS` |
-| 12 | effect option, index in `Recipes.subValues`; 0 for an effect without options |
-| 13 .. | version 1: the name, ASCII, 1 .. 24 characters a name may hold |
-
-Version 2 is version 1 with the picture profile between byte 12 and the name, as `IspProfiles.Look.normal` keeps it
-(a black gamma range with no black gamma reads as middle, a knee slope with no knee as 0):
-
-| byte | value |
-|---|---|
-| 13 | gamma, index in `IspProfiles.CURVE_CODES`: 1 .. 4 (0, no profile, is refused: that recipe is a version 1 link) |
-| 14 | colour mode, index in `IspProfiles.GAMUT_CODES` |
-| 15 | black level, plus 15 |
-| 16 | black gamma, plus 7 |
-| 17 | black gamma range, index in `IspProfiles.RANGE_CODES` |
-| 18 | knee: 0 off, else the point in percent, 75 .. 105 |
-| 19 | knee slope, plus 5 |
-| 20 | colour saturation, plus 32 |
-| 21 | colour phase, plus 7 |
-| 22 | s-curve, plus 7 |
-| 23 .. | the name, as version 1's |
-
-A recipe without a profile is always written as version 1, so apps from before version 2 (camera up to v1.13.1, and
-Studio and recipelab.io before it) keep reading it; they refuse a version 2 link rather than read it without its
-profile, another look under the same name.
-
-The tables are frozen: a new style, effect, gamma or colour mode goes at the end. The longest version 1 code fits a
-version 5 QR code (37 × 37) at error correction M, the longest version 2 code a version 6 (41 × 41).
-
-### On the camera
-
-**Share** (hold MENU on a custom recipe): the card is Studio's — its layout (`RecipeCardLayout`), colours and fonts
-(`CardPainter`: static Latin cuts of Inter, Archivo and Space Mono made by `tools/card-fonts.py`, Flutter's letter
-spacing and line boxes; CJK lines in the language's font). The card screen, the picture on the left in the chosen shape (4:5, 1:1, 9:16,
-kept in the preferences as `cardShape`), rows on the right. **Save image** puts the picture into playback the way the
-overlay app does (`Playback`: the camera released, one of its photos decoded and scaled to the picture's size, the
-picture's rows written into it, `JpegExporter`, the camera opened again); it needs one photo the camera took on the
-card. The exporter keeps that photo's DateTimeOriginal and DateTimeDigitized (its DateTime is the save time), so
-`ExifDates` sets both to DateTime in the saved file, in place. The camera's database files the card under that photo's date
-all the same (there is no call to change it), so the newest photo is the one used (`ImageCanvas.newestFirst`, by
-`content_created_utc_date_time`): the card then sits last in playback. On reopening, `startPreview` throws on the
-A6000 for a while; it is asked again every 250 ms (up to 6 s) until the live view is back, the look applied again. **Show QR code** is the code alone, full screen.
-
-**Read Recipe QR Code** (app menu): the A6000 hands out no live view frames (`getPreviewSize` fails), so after 4 s
-without a readable one the shutter takes over. The new picture is the one in DCIM that was not there before the press
-(the card's file times read an hour off the app's clock), read once its size stops changing, every 200 ms; small
-first (750 px across), larger (1500 px) only when that held no code. The answer shows first; then the shot is deleted
-through `AvindexStore.Images.Media.deleteImage(ContentResolver, Uri, long _id)` (found in the firmware's
-database_library), so playback does not keep a picture it cannot display. Not straight away: with the camera open
-that call hung and the camera then stored no more shots until the app restarted, and letting the camera go for it
-left the live view dark. The shots are kept until the app is left (`onPause`, the camera released there anyway),
-then deleted; playback, the only place they would show, is outside the app. The call gets 3 s, then the files are
-deleted directly and it is not tried again until the app restarts. The photo is read a row at a time into luminance bytes (a quarter of the memory of its
-pixels; the whole-pixel read ran out of memory). MENU leaves at any point. The log's `QR` lines time each step.
-
-**RECIPES/LINKS.TXT**: each custom recipe's name and share link, as the camera has no clipboard
-(`CustomRecipes.linksText` / `writeLinks`). Brought up to date on every load of the folder (start, return from
-Transfer to phone, save, rename, delete, add), written only when its text changed, removed with the last recipe. It is
-not a `.YML`, so the recipe reader, the listing and Studio's sync pass it by.
-
-## Transfer to phone
-
-**Hold MENU → Transfer to phone** turns the camera into a small file server for **Recipe Lab Studio**, the phone app:
-it starts the camera's own hotspot (Sony's "Direct" mode — the camera is the access point, at `192.168.122.1`) and
-serves the memory card's photos and custom recipes over HTTP on port 8080. The phone joins the camera's network and
-browses by the embedded previews, downloading what it wants. The camera side only moves files: matching photos to
-recipes is the phone's job. There is no other mode: the camera never joins another network, and nothing is broadcast.
-
-It began as *Photo Studio Link*, a separate PMCA app speaking protocol 1; moving it into Recipe Lab made it protocol
-2, which adds the JPEGs and the recipe files. Protocol 3 adds one request, `PUT` of a custom recipe file, and
-changes nothing else; protocol 4 adds `DELETE` of one; protocol 5 changes nothing on the wire but says the camera reads
-format 2 recipe files; protocol 6 likewise says it reads format 3 (a picture profile). The phone app takes photos from
-any of them, sends recipes from 5 on (it writes format 2, which 3 and 4 take but skip), a recipe with a picture profile
-from 6 on, and deletes them from 4 on. A phone app that predates a protocol refuses the camera (*Update both*), so
-Studio ships the new number first.
-
-**Hold MENU → Sync recipes** is the same hotspot and the same server under its own title, with the phone's other way
-in on the page (Import → Sync recipes): there the phone lists `RECIPES`, fetches the files it lacks and sends the ones
-the card lacks. `MainActivity.openTransfer(sync)` opens either; leaving the page reads the card's recipes again
-(`reloadCustoms`), so what the phone sent is in Custom at once. The camera still only moves files: which recipe goes
-which way, and what to do with one name set two ways, is decided on the phone.
-
-**The page.** Its own layout in `MenuView.setTransfer`, filled from `DevTools.transferPage` (a `DevTools.TransferPage`:
-every string already in the display language), redrawn on every hotspot event and once a second:
-
-| part | shows |
-|---|---|
-| header | the transfer icon and title, and a status chip: *Starting…* (grey), *Ready* (green), *Error* (red) |
-| card | **Network** and **Password**, 22 dp bold monospace (`0`/`O`, `1`/`l` told apart), shrunk to fit; `—` until the hotspot is up |
-| under the card | what went wrong in red, if anything (the hotspot's failure, else no card / port 8080 taken); then what to do, wrapped to the width: *join this Wi-Fi, then in Recipe Lab Studio: Import → From camera (Wi-Fi) → Already on the camera's Wi-Fi*, or, after a failure, *Is Airplane Mode on? Press MENU, then open Transfer to phone again* |
-| footer | `192.168.122.1:8080` and the last request (`GET /api/files -> 200`, ellipsized), or a hotspot note, or *Waiting for the phone…*; then requests, MB sent, the current rate and how many are running |
-| legend | MENU stop (`Keys.H_TRANSFER`) |
-
-Every line is fitted to the width — the card values shrink, the rest wrap or end in an ellipsis — so long
-SSIDs, long request paths and the Chinese strings stay on screen. MENU is the only key on the page.
-
-**Stopping.** MENU, or leaving the app any other way (`onPause` — the playback button, power off — and `onDestroy`),
-stops it: server off, the Direct group removed, Direct and Wi-Fi off, the window's keep-screen-on cleared, auto
-power-off back. While it runs the camera's auto power-off is held off (the `DAConnectionManagerService.apo`
-broadcast, renewed every minute), the activity tells the camera framework it is in front (`AppInfoReceive`, as
-PMCADemo does), and an uncaught exception turns the hotspot and Wi-Fi off and auto power-off back on before the app
-dies.
-
-**The hotspot** (`Hotspot`, `com.sony.wifi.direct.DirectManager` by reflection, the sequence PMCADemo's
-`WifiDirectActivity` uses): Wi-Fi on, `setDirectEnabled(true)`, and once `DIRECT_STATE_CHANGED_ACTION` says enabled,
-`startGo` on the last of `getConfigurations()` — the camera's own Direct network, the `DIRECT-xxxx:ILCE-6000` one its
-smartphone functions use. `GROUP_CREATE_SUCCESS_ACTION` carries a `DirectConfiguration` whose `getSsid()` and
-`getPreSharedKey()` are the network and password on the page (read from the configuration `startGo` was given if the
-broadcast's copy cannot be read). A body without `DirectManager` says *This camera has no Wi-Fi Direct mode*; one with
-no Direct configuration, a refused `setDirectEnabled`, a `GROUP_CREATE_FAILURE_ACTION` (its error code shown) or no
-answer in 30 s (`TransferState.START_TIMEOUT_MS`) say so on the red line. There is no fallback. `STA_CONNECTED` /
-`STA_DISCONNECTED` show as *A phone joined / left the camera's Wi-Fi* until the first request.
-
-The model in `/api/info` is `model.name` (`KeyProbe`) — `Build.MODEL` is `ScalarA` on every body.
-
-### Protocol 6
-
-HTTP/1.1 on TCP port **8080**, all interfaces, one response per connection (`Connection: close`), files streamed
-in 32 KB chunks and never held whole. Paths are relative to the card root, with `/` separators.
-
-| request | response |
-|---|---|
-| `GET /api/info` | `{"app":"recipe-lab","protocol":6,"model":"ILCE-6000","name":"Sony α6000"}` — non-ASCII `\u` escaped, so `"Sony \u03b16000"` on the wire |
-| `GET /api/files` | `{"files":[{"path":"DCIM/100MSDCF/DSC01542.ARW","size":25624576,"modified":1507981649000,"type":"arw"}, …]}`: every `.ARW`, `.JPG` and `.JPEG` (any case) outside `PRIVATE/`, `AVF_INFO/`, `RECIPES/` and dot-folders, newest first (equal times by path, descending), `modified` in epoch ms, `type` `arw` or `jpg` |
-| `GET /api/preview?path=<rel>&size=small\|large` | `image/jpeg` with `X-Orientation: 1–8`; `size` defaults to `large`. **ARW:** the JPEG embedded in it (about 1616×1080 large, 160×120 small; falls back to the other if one is missing). **JPEG:** `small` is its Exif thumbnail (IFD1, 160×120 on the A6000) — 404 when it has none; `large` is the file itself. The orientation is IFD0's 0x0112, 1 when absent |
-| `GET /api/recipes` | `{"files":[{"path":"RECIPES/GOLDENHO.YML","size":214,"modified":1507981649000}, …]}`: every `*.YML` (any case) directly in the `RECIPES` folder (any case) at the card root, by path; `{"files":[]}` when there is none. The path is the card's own spelling, ready for `/files/` |
-| `GET` / `HEAD /files/<rel>` | the file as `application/octet-stream`, with `Content-Length` and `Accept-Ranges: bytes`. `Range: bytes=a-b`, `bytes=a-` or `bytes=-n` gives 206 with `Content-Range`; an unsatisfiable range 416 with `Content-Range: bytes */total`. Multi-range or malformed `Range` headers are ignored (200). Recipe files download this way too |
-| `PUT /files/RECIPES/<NAME>.YML` | writes the body as that custom recipe file: 201 when new, 200 when it replaced one, with `{"path":"RECIPES/NAME.YML"}` (the card's own spelling of the folder and of a file it replaced; a new name is stored in capitals). `NAME` is one to eight ASCII letters and digits, as the card's file system takes; `Content-Length` is required (411) and at most 8192 (413). The bytes go to `SAVING.TMP` and then take the name, like Recipe Lab's own saves. What the file says is not checked here: Recipe Lab reads it as it reads any file a card brings |
-| `DELETE /files/RECIPES/<NAME>.YML` | removes that custom recipe file (any case): 200 with `{"path":"RECIPES/NAME.YML"}` in the card's own spelling, 404 when there is none. Protocol 4 |
-
-Errors are JSON `{"error":"..."}`: 400 for a malformed request or path, 403 for a PUT or DELETE of anything but a recipe file
-in `RECIPES`, 404 for a missing file, a file that is not an ARW or JPEG (preview) or no preview, 405 for any method
-other than GET, HEAD, PUT and DELETE (with `Allow: GET, HEAD, PUT, DELETE`), 500 for a file that cannot be written and
-for anything unexpected. Every path — the recipe listing's included — must resolve canonically inside the card
-(`StorageRoot`): `..`, `.`, empty segments, absolute paths, backslashes and symlinks that lead out are a 400, and a
-`RECIPES` folder or file that links out of the card is left out of the list. The only thing that can be written is a
-recipe file in `RECIPES`, and the only thing that can be deleted is one of those; no request touches a photo.
-
-**Previews.** Nothing is decoded. `ArwPreview` walks the TIFF — the IFD chain, SubIFDs, `0x0201/0x0202` and
-compression-6 strips — and picks by pixel size; a candidate counts only if it lies inside the file, starts with SOI
-and has a baseline / progressive SOF. On the A6000, IFD0 holds the 1616×1080 preview and IFD1 the 160×120 thumbnail.
-A camera JPEG carries the same structure in its APP1 `Exif\0\0` segment, whose offsets count from the TIFF header:
-`ArwPreview.locateExif` finds that segment and runs the same walk with the TIFF's base offset, bounded by the segment.
-
-**Finding the camera.** Nothing to discover: in the camera's own network it is always `192.168.122.1:8080`, which
-the phone app uses once it is on that Wi-Fi.
-
-**Speed.** The A6000 has 2.4 GHz 802.11n and a slow card bus: about 1 MB/s, some 25 s for a 24 MP ARW. Previews are
-about 1.1 MB large and 12 KB small.
-
-### Code
-
-```
-src/com/voxivoid/recipelab/transfer/
-  TransferMode.java     the Android half: the hotspot, auto power-off, the broadcasts, the lifecycle MainActivity drives
-  Hotspot.java          Sony's Direct mode by reflection; every call fails soft
-  TransferState.java    what the page knows: starting / ready / why it failed, the network and password, the timeout — no Android, covered by test/
-  LinkServer.java       sockets, routing, streaming (32 KB buffer, at most 6 connections, one response each)
-  HttpRequest.java      request-head parsing and percent-decoding
-  ByteRange.java        Range header → 200 / 206 / 416
-  StorageRoot.java      request path → canonical file inside the card
-  FileIndex.java        the photo listing and the recipe listing, and their JSON
-  ArwPreview.java       the TIFF walk to the embedded JPEGs, in an ARW or in a JPEG's Exif
-  Protocol.java         the app name, version 4, the port, the hotspot address, and the info document
-  Json.java, Stats.java, Utf8.java, Logger.java, HttpException.java
-```
-
-Everything in `transfer/` but `Hotspot` and `TransferMode` is in `UNITS` in `tools/test.sh`, compiled without
-`android.jar`. The words on the page are `DevTools.transferPage` / `transferProblem`, through `Lang` like every other
-screen; the legend is `Keys.H_TRANSFER`.
-
-### Testing it without a camera
-
-```bash
-./tools/transfer-host-server.sh /path/to/card          # port 8080
-./tools/transfer-host-server.sh /path/to/card 0        # any free port; it prints "PORT n"
-```
-
-The app's own server, built against the bare JDK and run on this machine, answering as an ILCE-6000 for a folder
-laid out like a card (`DCIM/100MSDCF/*.ARW`, `*.JPG`, `RECIPES/*.YML`). It is what the phone app's end-to-end tests run
-against: type this machine's address in the phone app.
-
-**On the camera.** The hotspot has been seen working on an A6000, with RAWs transferred to the phone. Still to
-prove: this page's layout on the LCD (it was only rendered off the camera), that auto power-off stays off for a long
-import and comes back after, other bodies, and the failure lines (none could be provoked on the A6000).
 
 ## Keys on every body
 
@@ -939,7 +679,7 @@ against a SHA-256 pinned in the script (`JUNIT_JAR=<path>` points it at a copy w
 | `ParamsChipsTest` | chip visibility, stepping (wrap vs clamp, the effect → SUB / quality side effects), LEFT/RIGHT and UP/DOWN landing spots, chip text |
 | `ParamsHudTest` | the meta line (warnings only: RAW under an effect, no live preview — the values are on the chips), the minimal pill, the quality prompt |
 | `ParamsToolsTest` | the snapshot tool's id list — including that `res/raw/ids.txt` is well formed and lists every slot the app writes — and its diff lines |
-| `DevToolsTest` | the app menu and developer menu rows, About, the Transfer to phone page (chip, card, problem and instruction lines, footer, in Chinese too) and the key logger's lines, settle delays, the sample run's progress / finish lines, and its manifest — a parsable line per recipe, in run order |
+| `DevToolsTest` | the app menu and developer menu rows, About and the key logger's lines, settle delays, the sample run's progress / finish lines, and its manifest — a parsable line per recipe, in run order |
 | `KeysTest` | the press / hold gesture, the trash-hold guard, and that the legend never names a key the body lacks — every function on a universal key, Fn only when reported, the order pick · browse · save · fav · menu · hide · exit, the reset hold never hinted |
 | `KeyProbeTest` | that the key probe answers "unknown" off the camera instead of throwing |
 | `KeyProbeCameraTest` | the key probe against test doubles of Sony's `ScalarInput`, `KeyStatus` and `ScalarProperties` (`test/com/sony/scalar/sysutil/`, shaped like the OpenMemories-Framework stubs): the reflection finds the real signatures, only `valid == 1` is a key, only `status == 1` is a press. The doubles throw for anything a test did not set up, which is how the "off the camera" answers stay null |
@@ -949,16 +689,10 @@ against a SHA-256 pinned in the script (`JUNIT_JAR=<path>` points it at a copy w
 | `CustomRecipesTest` | the recipe file: every built-in look survives a round trip, hand-edited files (BOM, CRLF, case, comments, unknown keys) still read, a newer format or any out-of-range value skips the file with the reason, names and default names, file names, and save / edit / rename / delete / load against a temporary folder |
 | `LibraryTest` | one index over the table and the custom recipes: the wheel walks into them and wraps, the panel counts them in the total |
 | `NameEntryTest` | the name editor: the placeholder the first character replaces, capitals, delete, the length limit, walking the grid with the four-way and the wheel |
-| `TransferStateTest` | Transfer to phone's page state: the hotspot starting, up with its network and password (quotes off), failing and why, the start timeout |
-| `LinkServerTest` | the protocol 6 server on an ephemeral port against a temporary card, over real sockets: DELETE of a recipe file (removed, refused, missing), PUT of a recipe file (new, replaced, refused, too large, a folder that links out), `/api/info`, the ARW and JPEG listing, ARW and JPEG previews (the Exif thumbnail, the file itself, none), `/api/recipes` in any case, ranges, HEAD, 405, path traversal and symlinks that lead out, concurrent downloads, the counters |
-| `FileIndexTest`, `ArwPreviewTest` | the photo listing (ARW and JPEG, `type`, newest first, `PRIVATE` / `AVF_INFO` / `RECIPES` / dot-folders skipped) and the recipe listing; the TIFF walk on synthetic ARWs and on JPEGs with an Exif thumbnail (both byte orders, kept inside the segment). `RECIPELAB_TEST_ARW=/path/to/A6000.ARW` adds checks against a real file |
-| `HttpRequestTest`, `ByteRangeTest`, `StorageRootTest`, `SmallPartsTest` | request parsing, `Range`, the path rules, JSON escaping, the info document, the rate meter |
-| `RecipeShareTest`, `QrScanTest` | the share code against the shared vectors, every field's range, refused codes; a generated code read back from a live view frame, a photo, small and off centre, light on dark; what a code holds; which pictures a press added and which to read; the photo's read size |
-| `RecipeCardLayoutTest`, `ImageCanvasTest` | the card in each shape: Studio's numbers, nothing overlapping or off the picture, a story inside its safe area, the cells' words; the scaler's steps and the memory checks of a picture into playback |
-| `LangTest` | the display language: every table has every key and keeps English's placeholders, every key the code asks for exists, the Language row's choices and what Auto resolves to, that samples.txt, locks.txt and favorites stay English in any language, and that each bundled font has a glyph for every character its table uses (read from the font's own cmap) |
+| `LangTest` | the text table: no key twice, every key the code asks for exists, every key in it is asked for |
 
 **What is not, and cannot be.** `MainActivity` (key dispatch, overlays, the camera and the JNI store), the
-Canvas views (`PickerView`, `PromptView`, `MenuView`, `KeyboardView`, `HintBar`, `Legend`), `UiFont` and `jni/jni.cpp` need a running camera or an
+Canvas views (`PickerView`, `PromptView`, `MenuView`, `KeyboardView`, `HintBar`, `Legend`) and `jni/jni.cpp` need a running camera or an
 Android runtime; there is no Gradle and no Robolectric here, and a mock of `CameraEx` would prove nothing. Those
 stay on the [on-camera checklist](CONTRIBUTING.md#on-the-camera). Likewise the slot ids themselves: a
 test can show that the app writes `0x01070175 = 6`, not that the camera means B&W by it.

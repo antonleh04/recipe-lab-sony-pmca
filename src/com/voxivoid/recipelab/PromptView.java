@@ -39,7 +39,7 @@ public class PromptView extends View {
         note.setColor(0x88FFFFFF); note.setTextSize(10 * d);
     }
 
-    /** the display language's typeface ({@link UiFont}) */
+    /** the text's typeface */
     public void setTypeface(Typeface tf) {
         title.setTypeface(tf); body.setTypeface(tf); opt.setTypeface(tf); note.setTypeface(tf);
         requestLayout(); invalidate();

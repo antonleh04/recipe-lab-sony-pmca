@@ -1,12 +1,8 @@
 package com.voxivoid.recipelab;
 
-import com.voxivoid.recipelab.transfer.Protocol;
-import com.voxivoid.recipelab.transfer.Stats;
-import com.voxivoid.recipelab.transfer.TransferState;
-
 /**
  * The app menu (MENU hold) and the developer menu under it, and the sample run it can start: the rows each menu
- * has, the About, Transfer to phone and key-logger pages, the settle delay the run waits between applying a recipe and firing the
+ * has, the About and key-logger pages, the settle delay the run waits between applying a recipe and firing the
  * shutter, the progress lines it shows, and the manifest it writes so the frames can be matched to recipes afterwards.
  *
  * The run itself is a timed loop in MainActivity (stage a recipe → wait → shutter → wait → next); everything it
@@ -24,13 +20,13 @@ final class DevTools {
     static final int LEVEL_APP = 0, LEVEL_DEV = 1;
 
     /** app menu rows, in display order */
-    static final int APP_BROWSE = 0, APP_NEW = 1, APP_READ_QR = 2, APP_TRANSFER = 3, APP_SYNC = 4, APP_PANEL = 5, APP_LANG = 6,
-            APP_RESET = 7, APP_REPORT = 8, APP_ABOUT = 9, APP_DEV = 10, APP_ROWS = 11;
+    static final int APP_BROWSE = 0, APP_NEW = 1, APP_PANEL = 2, APP_RESET = 3, APP_REPORT = 4, APP_ABOUT = 5, APP_DEV = 6,
+            APP_ROWS = 7;
 
     /** the icons the menus draw beside their rows (MenuView draws them: the camera font has no symbol glyphs) */
-    static final int IC_BROWSE = 0, IC_NEW = 1, IC_PANEL = 2, IC_LANGUAGE = 3, IC_RESET = 4, IC_ABOUT = 5, IC_DEV = 6,
-            IC_SNAPSHOT = 7, IC_LOCK = 8, IC_SAMPLES = 9, IC_CLOCK = 10, IC_KEYS = 11, IC_REPORT = 12, IC_TRANSFER = 13, IC_SYNC = 14, IC_QR = 15;
-    private static final int[] APP_ICONS = { IC_BROWSE, IC_NEW, IC_QR, IC_TRANSFER, IC_SYNC, IC_PANEL, IC_LANGUAGE, IC_RESET, IC_REPORT, IC_ABOUT, IC_DEV };
+    static final int IC_BROWSE = 0, IC_NEW = 1, IC_PANEL = 2, IC_RESET = 4, IC_ABOUT = 5, IC_DEV = 6,
+            IC_SNAPSHOT = 7, IC_LOCK = 8, IC_SAMPLES = 9, IC_CLOCK = 10, IC_KEYS = 11, IC_REPORT = 12;
+    private static final int[] APP_ICONS = { IC_BROWSE, IC_NEW, IC_PANEL, IC_RESET, IC_REPORT, IC_ABOUT, IC_DEV };
     private static final int[] DEV_ICONS = { IC_SNAPSHOT, IC_LOCK, IC_SAMPLES, IC_CLOCK, IC_KEYS };
 
     /** the icon of each row of a level, in row order */
@@ -67,11 +63,7 @@ final class DevTools {
         switch (row) {
             case APP_BROWSE: return Lang.t("menu_browse");
             case APP_NEW: return Lang.t("menu_new");
-            case APP_READ_QR: return Lang.t("menu_read_qr");
-            case APP_TRANSFER: return Lang.t("menu_transfer");
-            case APP_SYNC: return Lang.t("menu_sync");
             case APP_PANEL: return Lang.t("menu_panel");
-            case APP_LANG: return Lang.t("menu_language");
             case APP_RESET: return Lang.t("menu_reset");
             case APP_REPORT: return Lang.t("menu_report");
             case APP_ABOUT: return Lang.t("menu_about");
@@ -85,11 +77,7 @@ final class DevTools {
         switch (row) {
             case APP_BROWSE: return Lang.t("menu_browse_detail");
             case APP_NEW: return Lang.t("menu_new_detail");
-            case APP_READ_QR: return Lang.t("menu_read_qr_detail");
-            case APP_TRANSFER: return Lang.t("menu_transfer_detail");
-            case APP_SYNC: return Lang.t("menu_sync_detail");
             case APP_PANEL: return Lang.t("menu_panel_detail");
-            case APP_LANG: return Lang.t("menu_language_detail");
             case APP_RESET: return Lang.t("menu_reset_detail");
             case APP_REPORT: return Lang.t("menu_report_detail");
             case APP_ABOUT: return Lang.t("menu_about_detail");
@@ -100,15 +88,10 @@ final class DevTools {
 
     /**
      * The value an app menu row shows at its right edge, which left / right change in place; null for a row that has
-     * none. Panel visibility shows the panel state: Full, Label (the pill) or Hidden. Language shows the choice
-     * ({@link Lang#choiceLabel}): Auto, or a language by its own name.
+     * none. Panel visibility shows the panel state: Full, Label (the pill) or Hidden.
      */
-    static String appValue(int row, int overlay, int langChoice) {
-        switch (row) {
-            case APP_PANEL: return panelLabel(overlay);
-            case APP_LANG: return Lang.choiceLabel(langChoice);
-            default: return null;
-        }
+    static String appValue(int row, int overlay) {
+        return row == APP_PANEL ? panelLabel(overlay) : null;
     }
 
     /** a panel state as the menu names it */
@@ -141,74 +124,9 @@ final class DevTools {
             { Lang.t("about_camera"), orShown(model) },
             { Lang.t("about_firmware"), orShown(firmware) },
             { Lang.t("about_platform"), orShown(platform) },
-            { Lang.t("about_source"), "github.com/voxivoid/recipe-lab-sony-pmca" },
+            { Lang.t("about_source"), "github.com/antonleh04/recipe-lab-sony-pmca" },
+            { Lang.t("about_credit"), Lang.t("about_credit_text") },   // GPL-3.0 7(b): the attribution must show
         };
-    }
-
-    // ------------------------------------------------------------ Transfer to phone
-    static String transferTitle() { return Lang.t("transfer_title"); }
-    /** Sync recipes is the same page under its own title, telling the phone's other way in */
-    static String syncTitle() { return Lang.t("sync_title"); }
-
-    /**
-     * What the Transfer to phone page shows (MenuView draws it): a status chip, the hotspot's network name and password
-     * large in a card, one line of what to do, and a footer with the address, the last request and the totals.
-     */
-    static final class TransferPage {
-        /** the chip's colour: neutral while starting, green when the phone can join, red when something is wrong */
-        static final int STARTING = 0, READY = 1, ERROR = 2;
-        int tone;
-        String chip, networkLabel, network, passwordLabel, password;
-        /** what went wrong, said under the card; null when nothing did */
-        String problem;
-        /** what to do now: join and import, or how to try again */
-        String instruction;
-        /** footer: the address, the last request (or a hotspot note, or waiting), the totals */
-        String address, last, totals;
-    }
-
-    /** The Transfer to phone page for {@code s}. */
-    static TransferPage transferPage(TransferState s, Stats stats, double rate) { return transferPage(s, stats, rate, false); }
-
-    /**
-     * The page for {@code s}; {@code rate} is bytes per second. A server problem outranks a working hotspot.
-     * {@code sync} is the Sync recipes page: the same link, with what to open on the phone for recipes.
-     */
-    static TransferPage transferPage(TransferState s, Stats stats, double rate, boolean sync) {
-        TransferPage p = new TransferPage();
-        p.problem = transferProblem(s);
-        p.tone = p.problem != null ? TransferPage.ERROR : s.ready() ? TransferPage.READY : TransferPage.STARTING;
-        p.chip = Lang.t(p.tone == TransferPage.ERROR ? "transfer_chip_error" : p.tone == TransferPage.READY ? "transfer_chip_ready" : "transfer_chip_starting");
-        p.networkLabel = Lang.t("transfer_network");
-        p.passwordLabel = Lang.t("transfer_password");
-        p.network = s.ready() && s.ssid() != null ? s.ssid() : "—";
-        p.password = s.ready() && s.password() != null ? s.password() : "—";
-        p.instruction = Lang.t(s.failed() ? "transfer_hint_retry" : sync ? "sync_instruction" : "transfer_instruction");
-        p.address = TransferState.address();
-        String last = stats.lastRequest();
-        if (last.isEmpty()) last = Lang.t(s.note() == TransferState.NOTE_PHONE_JOINED ? "transfer_phone_joined"
-                : s.note() == TransferState.NOTE_PHONE_LEFT ? "transfer_phone_left" : "transfer_waiting");
-        p.last = last;
-        p.totals = Lang.t(stats.active() > 0 ? "transfer_totals_active" : "transfer_totals",
-                stats.requests(), Stats.megabytes(stats.bytesSent()), Stats.rate(rate), stats.active());
-        return p;
-    }
-
-    /** what stops the transfer, in the display language: the hotspot's failure first, then the server's; null when none */
-    static String transferProblem(TransferState s) {
-        String d = s.detail();
-        switch (s.status()) {
-            case TransferState.UNAVAILABLE: return Lang.t("transfer_hotspot_unavailable");
-            case TransferState.REFUSED: return Lang.t("transfer_hotspot_refused");
-            case TransferState.NO_CONFIG: return Lang.t("transfer_hotspot_no_config");
-            case TransferState.ERROR: return Lang.t("transfer_hotspot_error", orShown(d));
-            case TransferState.FAILED: return Lang.t("transfer_hotspot_failed", orShown(d));
-            case TransferState.TIMEOUT: return Lang.t("transfer_hotspot_timeout");
-            default: break;
-        }
-        if (s.server() == TransferState.SERVER_NO_CARD) return Lang.t("transfer_no_card", orShown(s.serverDetail()));
-        if (s.server() == TransferState.SERVER_PORT) return Lang.t("transfer_port_failed", String.valueOf(Protocol.HTTP_PORT), orShown(s.serverDetail()));
-        return null;
     }
 
     // ------------------------------------------------------------ the reset question (hold trash, or Reset settings)
@@ -333,12 +251,10 @@ final class DevTools {
                 + "  ·  frame" + SEP + "recipe" + SEP + "brand" + SEP + "values";
     }
 
-    /** one frame: its number in the run, and the recipe that was applied for it — in English whatever the menu shows */
+    /** one frame: its number in the run, and the recipe that was applied for it — */
     static String manifestLine(int frame, int recipeIndex) {
         Recipes.Recipe r = Recipes.ALL[recipeIndex];
-        int was = Lang.use(Lang.EN);
-        try { return pad2(frame) + SEP + r.name + SEP + Recipes.GROUPS[r.group] + SEP + r.summary(); }
-        finally { Lang.use(was); }
+        return pad2(frame) + SEP + r.name + SEP + Recipes.GROUPS[r.group] + SEP + r.summary();
     }
 
     private static String pad2(int n) { return n < 10 ? "0" + n : String.valueOf(n); }

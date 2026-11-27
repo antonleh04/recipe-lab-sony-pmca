@@ -74,12 +74,11 @@ Closes #123
 - `./tools/test.sh` runs the unit tests: the `test` CI job, also run by `dev-build` and `create-release`; JDK 17 only, no SDK. Logic that needs no camera
   goes in `Params.java`, `Recipes.java`, `Favorites.java`, `DevTools.java`, `Keys.java`, `KeyProbe.java`, `Lang.java`,
   `CustomRecipes.java`, `CardLog.java`, `RecipeFormats.java` (and its `RecipeFormat*` versions), `Library.java`, `NameEntry.java`,
-  `Dcf.java`, `TextFit.java` (or another class `tools/test.sh` lists) **with a test**, never into `MainActivity`. All of them are compiled there **without** `android.jar`, so an `android.*` import
+  `IspProfiles.java` (or another class `tools/test.sh` lists) **with a test**, never into `MainActivity`. All of them are compiled there **without** `android.jar`, so an `android.*` import
   in any of them breaks the job.
-- **Every word on screen goes through `Lang`** (`Lang.t` with a key in `TextEn`, or `Lang.label` for names whose English
-  is canonical data). A new or changed string needs its Simplified and Traditional Chinese too, then
-  `tools/subset-font.py` so the fonts have the glyphs — `LangTest` fails a missing key or glyph. Files the app writes
-  (samples.txt, locks.txt, keys.txt, the RECIPLAB logs, the RECIPES recipe files) stay English. See [docs/LOCALIZATION.md](docs/LOCALIZATION.md).
+- **Every word on screen goes through `Lang.t`** with a key in `TextEn` (recipe, brand, style and quality names are
+  data in `Recipes` / `Params`). The app is English only. `LangTest` fails a key the code asks for that the table lacks,
+  and a key in the table that nothing asks for.
 - **Every function needs a route on keys every body has** (wheel, four-way, centre, MENU, shutter, TRASH). A new
   function becomes a row of the app menu (hold MENU), not a new key. Fn is the one shortcut; AEL, C1 and DISP are not
   bound (issue #18). The legend names Fn only when `KeyProbe` reports the key — never a per-model table.
