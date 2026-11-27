@@ -229,7 +229,6 @@ final class TextJa {
         { "about_firmware", "ファームウェア" },
         { "about_platform", "プラットフォーム" },
         { "about_source", "ソース" },
-        { "about_love", "気に入ったら、チップをどうぞ！" },
         { "dev_title", "開発ツール" },
         { "dev_settings_snapshot", "設定スナップショット" },
         { "dev_settings_diff", "設定の差分" },

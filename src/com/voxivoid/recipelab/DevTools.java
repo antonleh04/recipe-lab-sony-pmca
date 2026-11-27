@@ -133,8 +133,7 @@ final class DevTools {
     }
 
     /**
-     * The About page: {name, value}. The version comes from the installed package at runtime, never from here. The sponsor
-     * ask goes under it ({@link #aboutFooter}).
+     * The About page: {name, value}. The version comes from the installed package at runtime, never from here.
      */
     static String[][] about(String version, String model, String firmware, String platform) {
         return new String[][] {
@@ -145,20 +144,6 @@ final class DevTools {
             { Lang.t("about_source"), "github.com/voxivoid/recipe-lab-sony-pmca" },
         };
     }
-
-    /**
-     * The About page's footer, centred under the facts: the sponsor ask (drawn after a heart), then where to give —
-     * Ko-fi first, as it needs no GitHub account.
-     */
-    static String[] aboutFooter() {
-        return new String[] { Lang.t("about_love"), SPONSOR_URL, "github.com/sponsors/voxivoid" };
-    }
-
-    /** the line at the top of the live view, after its drawn heart: the ask and where to give */
-    static String sponsorLine() { return Lang.t("about_love") + "  " + SPONSOR_URL; }
-
-    /** where the sponsor ask sends people: Ko-fi, which needs no account anywhere */
-    static final String SPONSOR_URL = "ko-fi.com/voxivoid";
 
     // ------------------------------------------------------------ Transfer to phone
     static String transferTitle() { return Lang.t("transfer_title"); }
