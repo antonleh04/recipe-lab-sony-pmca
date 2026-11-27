@@ -1,9 +1,9 @@
 package com.voxivoid.recipelab;
 
 /**
- * Film-look approximations built ONLY from settings the A6000 can store persistently. Names follow the popular
- * film-simulation lists; values are original. No gamma / per-hue colour depth / split-toning exists on this body,
- * so log profiles (S-Log, V-Log, Blackmagic Film) and tinted monochromes (selenium, cyanotype) are not included.
+ * The built-in looks: the camera's factory look, the film stocks (each a tone curve and colour matrix in the image
+ * processor, {@link IspProfiles#FILMS}, on top of a plain Creative Style and a white balance shift), and the
+ * picture profiles. Names follow the stocks; values are original.
  *
  * style   : Creative Style (stored enum verified on camera: 1 standard, 2 vivid, 3 neutral, 6 mono, 14 sepia; 13 is some style we have not identified, 4..12 still guessed from the runtime list order)
  * sat/con/sharp : Creative Style adjustments (-3..+3: the live preview takes more, but the store keeps only the menu range)
@@ -110,101 +110,27 @@ public class Recipes {
     }
 
     // ---- groups (brands) — recipes below MUST be listed in group order
-    public static final String[] GROUPS = { "Sony", "Fuji Sim", "Fuji Film", "Kodak", "Cine", "Ricoh GR", "Leica", "Hasselblad", "Canon / Nikon", "Pana / Olympus", "Other Stocks", "Ilford", "Pic Profiles" };
+    public static final String[] GROUPS = { "Camera", "Color Film", "B&W Film", "Pic Profiles" };
     /** the group of a custom recipe: not a brand, so never an index into GROUPS */
     public static final int CUSTOM = -2;
-    private static final int SONY = 0, FSIM = 1, FFILM = 2, KODAK = 3, CINE = 4, RICOH = 5, LEICA = 6, HASSEL = 7, CANIK = 8, PANOLY = 9, OTHER = 10, ILFORD = 11, PROFILES = 12;
+    private static final int CAMERA = 0, COLOR = 1, BW = 2, PROFILES = 3;
 
     public static final Recipe[] ALL = {
-        // ---- Sony (Creative Looks from newer bodies — same pipeline, best fidelity)
-        new Recipe(SONY,  "FACTORY (ST)",                        STD,      0,  0,  0, AUTO, 0,     0,  0),
-        new Recipe(SONY,  "Sony PT (portrait)",                  PORTRAIT, 0,  0,  0, AUTO, 0,     0,  0),
-        new Recipe(SONY,  "Sony NT (neutral)",                   NEUTRAL,  0,  0,  0, AUTO, 0,     0,  0),
-        new Recipe(SONY,  "Sony VV (vivid)",                     VIVID,    0,  0,  0, AUTO, 0,     0,  0),
-        new Recipe(SONY,  "Sony VV2",                            VIVID,    2,  1,  0, AUTO, 0,     0,  0),
-        new Recipe(SONY,  "Sony FL (film-like)",                 NEUTRAL, -3, -1,  0, AUTO, 0,     1,  0),
-        new Recipe(SONY,  "Sony IN (instant)",                   NEUTRAL, -3, -3,  0, AUTO, 0,     0, -1),
-        new Recipe(SONY,  "Sony SH (soft high-key)",             LIGHT,   -2, -2,  0, AUTO, 0,     1,  0,  5,  3, 6),
-        // ---- Fujifilm simulations
-        new Recipe(FSIM,  "Provia",                              STD,      1,  0,  0, AUTO, 0,     0,  0,  0,  0, 6),
-        new Recipe(FSIM,  "Velvia",                              VIVID,    3,  2,  0, AUTO, 0,     0,  0),
-        new Recipe(FSIM,  "Astia",                               PORTRAIT, 0, -1,  0, AUTO, 0,     1,  0,  0,  1, 6),
-        new Recipe(FSIM,  "Classic Chrome",                      STD,     -1,  2,  0, AUTO, 0,     3,  1,  0, -1, 6),   // golden with muted blues; Neutral -3 A2 came out grey-beige
-        new Recipe(FSIM,  "Classic Negative",                    STD,     -3,  3,  1, AUTO, 0,    -1,  1,  0,  0, 6),
-        new Recipe(FSIM,  "Nostalgic Neg",                       STD,      1,  0,  0, AUTO, 0,     3,  0,  0,  0, 6),   // amber and saturated; Retro Photo washed it out
-        new Recipe(FSIM,  "Reala Ace",                           STD,      0,  1,  0, AUTO, 0,     0,  0),
-        new Recipe(FSIM,  "Pro Neg Std",                         PORTRAIT,-2, -1,  0, AUTO, 0,     0,  0),
-        new Recipe(FSIM,  "Pro Neg Hi",                          PORTRAIT,-2,  1,  0, AUTO, 0,     0,  0),
-        new Recipe(FSIM,  "Eterna",                              NEUTRAL, -3, -2, -1, AUTO, 0,     0,  0,  0, -1, 3),
-        new Recipe(FSIM,  "Eterna Bleach Bypass",                NEUTRAL, -3,  3,  0, AUTO, 0,     0,  0,  0, -1, DRO_OFF),   // the store keeps sat -3 at most, so DRO off carries the rest
-        new Recipe(FSIM,  "Acros",                               MONO,     0,  1,  1, AUTO, 0,     0,  0),
-        new Recipe(FSIM,  "Acros +Ye (yellow filter)",           MONO,     0,  1,  1, K,    4000,  0,  0),
-        new Recipe(FSIM,  "Acros +R (red filter)",               MONO,     0,  0,  0, K,    2500,  0,  0,  7,  0, 6),   // HC Mono: deep blacks, dramatic sky
-        new Recipe(FSIM,  "Acros +G (green filter)",             MONO,     0,  1,  1, K,    5600,  0,  4),
-        new Recipe(FSIM,  "Sepia",                               SEPIA,    0,  0,  0, AUTO, 0,     0,  0),
-        // ---- Fujifilm film stocks
-        new Recipe(FFILM, "Fuji Pro 400H",                       LIGHT,   -2, -2,  0, AUTO, 0,    -1,  1,  0,  2, 6),   // cool pastel; the high-key green tint was a green wash
-        new Recipe(FFILM, "Fuji Fortia 50",                      VIVID,    3,  2,  0, AUTO, 0,    -1,  0,  0, -1, 6),   // M1 on top went magenta
-        new Recipe(FFILM, "Fuji Superia 400",                    STD,      1,  1,  0, AUTO, 0,     1,  1,  0,  1, 6),
-        new Recipe(FFILM, "Fuji C200",                           STD,      0,  0,  0, AUTO, 0,    -1,  1),
-        new Recipe(FFILM, "Fuji Natura 1600",                    PORTRAIT,-2, -2,  0, AUTO, 0,     1,  0,  0,  1, 6),
-        // ---- Kodak
-        new Recipe(KODAK, "Kodak Portra 160",                    PORTRAIT,-3, -2,  0, AUTO, 0,     1, -1,  0,  2, 6),   // warm pastel with a touch of magenta
-        new Recipe(KODAK, "Kodak Portra 400",                    PORTRAIT,-1, -1,  0, AUTO, 0,     3,  1,  0,  2, 6),   // golden, soft
-        new Recipe(KODAK, "Kodak Portra 800",                    PORTRAIT,-2, -2,  0, AUTO, 0,     1,  1,  0,  1, 6),   // matte, faded warm
-        new Recipe(KODAK, "Kodak Gold 200",                      STD,      2,  1,  0, AUTO, 0,     3,  1,  0,  1, 6),
-        new Recipe(KODAK, "Kodak Ultra Max 400",                 STD,      0,  0,  0, AUTO, 0,     0,  1,  0,  1, 6),
-        new Recipe(KODAK, "Kodak Color Plus 200",                STD,      1,  1,  0, AUTO, 0,     2,  1,  0,  1, 6),
-        new Recipe(KODAK, "Kodak Ektar 100",                     STD,      3,  1,  1, AUTO, 0,     0,  0,  0, -1, 6),
-        new Recipe(KODAK, "Kodak Ektachrome E100",               CLEAR,    3,  1,  0, AUTO, 0,    -1,  0,  0, -1, 6),
-        new Recipe(KODAK, "Kodachrome 64",                       DEEP,     3,  2,  1, AUTO, 0,    -1,  0,  0, -1, 6),   // M1 on Deep went magenta; the reference is cool-neutral
-        new Recipe(KODAK, "Kodak Vision3 500T (daylight)",       NEUTRAL, -1,  0,  0, K,    3200,  0,  0,  0,  1, 3),
-        new Recipe(KODAK, "Kodak Vision 200T (Asteroid City)",   NEUTRAL, -2, -3,  0, K,    5000,  2,  3,  0,  1, 3),   // yellow-green pastel, teal sky; Retro Photo washed it out
-        new Recipe(KODAK, "Kodak Tri-X 400",                     MONO,     0,  2,  2, AUTO, 0,     0,  0,  0,  1, 6),
-        new Recipe(KODAK, "Kodak T-Max",                         MONO,     0,  2,  3, AUTO, 0,     0,  0,  0,  0, 6),
-        new Recipe(KODAK, "Kodak Tri-X 1600 (pushed)",           MONO,     0,  0,  0, AUTO, 0,     0,  0,  7,  1, 6),   // HC Mono
-        // ---- Cine
-        new Recipe(CINE,  "Cinestill 50D (Blue Velvet)",         STD,     -2, -1,  0, K,    5500, -1, -1),   // faded, near-neutral, a touch cool and magenta
-        new Recipe(CINE,  "Cinestill 800T",                      NEUTRAL,  0,  0,  0, K,    3200,  0, -1,  0,  1, 6),
-        new Recipe(CINE,  "Classic Cinema",                      STD,      0, -1,  0, K,    6000,  2,  0,  0,  0, 3),   // golden and saturated, not muted
-        new Recipe(CINE,  "Rec709 Video (flat-ish)",             NEUTRAL, -2, -2,  0, AUTO, 0,     0,  0,  0,  0, 5),
-        // ---- Ricoh GR image controls
-        new Recipe(RICOH, "GR Positive Film",                    STD,      3,  2,  0, AUTO, 0,     2,  0,  0, -1, 6),
-        new Recipe(RICOH, "GR Negative Film",                    NEUTRAL, -2,  1,  0, AUTO, 0,    -1,  1,  0,  1, 6),
-        new Recipe(RICOH, "GR Bleach Bypass",                    NEUTRAL, -3,  3,  1, AUTO, 0,     0,  0,  0,  0, DRO_OFF),   // the store keeps sat -3 at most, so DRO off carries the rest
-        new Recipe(RICOH, "GR Retro",                            STD,     -3, -1,  0, AUTO, 0,     3, -1,  4,  0, 6),
-        new Recipe(RICOH, "GR Cross Process",                    VIVID,    2,  2,  0, AUTO, 0,    -2,  4),
-        new Recipe(RICOH, "GR Hi-Contrast B&W",                  MONO,     0,  3,  1, AUTO, 0,     0,  0,  7,  0, 6),
-        new Recipe(RICOH, "GR Hard Monotone",                    MONO,     0,  2,  2, AUTO, 0,     0,  0),
-        new Recipe(RICOH, "GR Soft Monotone",                    MONO,     0, -2, -1, AUTO, 0,     0,  0),
-        // ---- Leica
-        new Recipe(LEICA, "Leica Contemporary",                  STD,      1,  1,  0, AUTO, 0,     0,  0),
-        new Recipe(LEICA, "Leica Classic",                       STD,     -1,  2,  0, AUTO, 0,     1,  0),
-        new Recipe(LEICA, "Leica Eternal",                       NEUTRAL, -3, -1,  0, AUTO, 0,     1,  0,  0,  0, 3),
-        new Recipe(LEICA, "Leica Monochrom",                     MONO,     0,  2,  1, AUTO, 0,     0,  0),
-        // ---- Hasselblad
-        new Recipe(HASSEL,"Hasselblad HNCS Natural",             NEUTRAL, -1, -1,  0, AUTO, 0,     0,  0),
-        // ---- Canon / Nikon
-        new Recipe(CANIK, "Canon Standard",                      STD,      1,  1,  0, AUTO, 0,     1, -1),
-        new Recipe(CANIK, "Canon Portrait",                      PORTRAIT, 0,  0, -1, AUTO, 0,     1, -1),
-        new Recipe(CANIK, "Canon Faithful",                      NEUTRAL,  0,  0,  0, AUTO, 0,     0,  0),
-        new Recipe(CANIK, "Nikon Flat",                          NEUTRAL, -3, -3, -1, AUTO, 0,     0,  0,  0,  0, 5),
-        new Recipe(CANIK, "Nikon Vivid",                         VIVID,    1,  1,  1, AUTO, 0,     0,  0),
-        // ---- Panasonic / Olympus
-        new Recipe(PANOLY,"Pana L.Monochrome D",                 MONO,     0,  3,  1, AUTO, 0,     0,  0),
-        new Recipe(PANOLY,"Pana L.ClassicNeo",                   NEUTRAL, -3, -1,  0, AUTO, 0,     2,  0,  0,  1, 6),
-        new Recipe(PANOLY,"Olympus Pop Art",                     VIVID,    3,  3,  0, AUTO, 0,     0,  0),
-        new Recipe(PANOLY,"Olympus Pale & Light",                LIGHT,   -3, -2,  0, AUTO, 0,     0,  0,  0,  2, 6),
-        // ---- Other stocks
-        new Recipe(OTHER, "Agfa Vista 200",                      STD,      2,  1,  0, AUTO, 0,     2, -1,  0,  1, 6),
-        new Recipe(OTHER, "Agfa Ultra 100",                      VIVID,    3,  1,  0, AUTO, 0,     0,  0),
-        new Recipe(OTHER, "Polaroid / Instax",                   STD,     -3, -2,  0, AUTO, 0,     1, -2,  4,  1, 6),
-        // ---- Ilford
-        new Recipe(ILFORD,"Ilford HP5",                          MONO,     0,  1,  0, AUTO, 0,     0,  0,  0,  1, 6),
-        new Recipe(ILFORD,"Ilford FP4",                          MONO,     0,  1,  1, AUTO, 0,     0,  0),
-        new Recipe(ILFORD,"Ilford Delta 100",                    MONO,     0,  1,  1, AUTO, 0,     0,  0),
-        new Recipe(ILFORD,"Ilford Delta 3200",                   MONO,     0,  3, -2, AUTO, 0,     0,  0,  0,  2, 6),
-        new Recipe(ILFORD,"Ilford Pan F 50",                     MONO,     0,  2,  2, AUTO, 0,     0,  0),
+        new Recipe(CAMERA, "FACTORY (ST)",       STD, 0, 0, 0, AUTO, 0, 0, 0),
+        // ---- colour film: the stock's curve and colour; the white balance shift is its cast. DRO off: the curve is the curve
+        //                   name               stock               style  wb    kelvin  A/B  G/M
+        film(COLOR, "Portra 400",       "portra-400",       STD,   AUTO, 0,      2,   0),
+        film(COLOR, "Gold 200",         "gold-200",         STD,   AUTO, 0,      3,   1),
+        film(COLOR, "Ektar 100",        "ektar-100",        STD,   AUTO, 0,      0,   0),
+        film(COLOR, "Cinestill 800T",   "cinestill-800t",   STD,   K,    3800,   0,  -1),   // tungsten film: cool in daylight, neutral under lamps
+        film(COLOR, "Classic Chrome",   "classic-chrome",   STD,   AUTO, 0,      1,   0),
+        film(COLOR, "Classic Neg",      "classic-negative", STD,   AUTO, 0,      0,   1),
+        film(COLOR, "Velvia",           "velvia",           STD,   AUTO, 0,      0,  -1),
+        film(COLOR, "Eterna",           "eterna",           STD,   AUTO, 0,      0,   0),
+        // ---- black and white: B&W style as well, so the picture stays monochrome on a body that cannot run the profile
+        film(BW,    "Tri-X 400",        "tri-x-400",        MONO,  AUTO, 0,      0,   0),
+        film(BW,    "HP5",              "hp5",              MONO,  AUTO, 0,      0,   0),
+        film(BW,    "Acros",            "acros",            MONO,  AUTO, 0,      0,   0),
         // ---- Pic Profiles: picture profiles (A6000 firmware 3.21): the published curves and gamuts, DRO off so nothing reshapes the curve
         profile("S-Log2",       IspProfiles.SLOG2,  IspProfiles.SGAMUT3),
         profile("S-Log3 Cine",  IspProfiles.SLOG3,  IspProfiles.SGAMUT3_CINE),
@@ -221,6 +147,13 @@ public class Recipes {
         profile("Cine4",        IspProfiles.CINE4,  IspProfiles.CAMERA),
         profile("ITU709(800%)", IspProfiles.ITU709_800, IspProfiles.CAMERA),
     };
+
+    /** a film stock recipe: the stock's curve with its own colour, no adjustment, DRO off, sliders at 0 */
+    private static Recipe film(int group, String name, String stock, int style, int wb, int kelvin, int ab, int gm) {
+        int i = IspProfiles.indexOf(IspProfiles.CURVE_CODES, stock);
+        if (!IspProfiles.isFilm(i)) throw new IllegalArgumentException("no film stock " + stock);
+        return new Recipe(group, name, style, 0, 0, 0, wb, kelvin, ab, gm, 0, 0, DRO_OFF, 0, new IspProfiles.Look(i, IspProfiles.defaultGamut(i)));
+    }
 
     /** a built-in picture profile recipe: Standard, auto white balance, DRO off, the curve and colour mode with no adjustment */
     private static Recipe profile(String name, int curve, int gamut) {

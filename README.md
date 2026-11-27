@@ -37,48 +37,35 @@
 ## What it is
 
 Recipe Lab is a small app that runs on the camera itself — on Sony cameras that support PlayMemories Camera Apps, such
-as the A6000, A6300, A6500 and A7 II (see [Compatibility](#compatibility)). It comes with 76 colour recipes that
-recreate the looks of other cameras — Fuji film simulations, Ricoh GR image controls, Leica, Hasselblad, Canon and
-Nikon colour, Sony's newer Creative Looks — and of classic film stocks from Kodak, Fuji, Cinestill, Agfa and Ilford.
-You can also make your own. On the A6000 and [some other bodies](#picture-profiles) it also adds
-[picture profiles](#picture-profiles): S-Log2, S-Log3, HLG and more, with the adjustments of Sony's Picture Profile menu.
+as the A6000, A6300, A6500 and A7 II (see [Compatibility](#compatibility)). This fork keeps it to eleven film looks
+that are worth using, the camera's factory look, Sony's picture profiles (S-Log2, S-Log3, HLG and more), and your
+own recipes.
 
 You turn the wheel, watch the live image change, press a button. From then on the camera shoots that way in **every
 mode**, photo and video, with the app closed. Turn it off and on, it is still there.
 
-> **Honest note.** The A6000 has no Picture Profile menu and cannot store tone curves. Every recipe is built only from
-> what this camera *can* keep: Creative Style, saturation, contrast, sharpness, white balance, exposure bias, Picture
-> Effect and one hidden colour setting Sony never exposed. So these are approximations of a look, not copies of another brand's colour science.
-> The [picture profiles](#picture-profiles) are the exception: they write the tone curve into the camera's memory, and
-> the app puts them back by itself after each power-on.
+**How the film looks work.** Creative Style and its ±3 sliders cannot make a film look: they have no tone curve and no
+control over single colours. So each film look here writes the camera's image processor directly, the way the
+[picture profiles](#picture-profiles) do: a tone curve drawn like the stock's (its toe, its contrast, a shoulder that
+rolls highlights off instead of clipping them) and a colour matrix that moves each primary on its own (reds towards
+orange, greens towards yellow or teal, blues towards cyan). The app puts both back by itself after each power-on.
+They shape the JPEG and video, never the RAW. They are a film's character, tuned by eye, not a measurement of it.
+
+The film looks need a body and firmware the profile works on — on the A6000, firmware **3.21**. Elsewhere the app
+says so, and the look falls back to its white balance and Creative Style alone.
 
 ## The recipes
 
-| brand | recipes |
+| group | recipes |
 |---|---|
-| **Sony** | Factory (the camera's own look), PT, NT, VV, VV2, FL, IN, SH |
-| **Fuji simulations** | Provia, Velvia, Astia, Classic Chrome, Classic Negative, Nostalgic Neg, Reala Ace, Pro Neg Std / Hi, Eterna, Eterna Bleach Bypass, Acros, Acros +Ye / +R / +G, Sepia |
-| **Fuji film** | Pro 400H, Fortia 50, Superia 400, C200, Natura 1600 |
-| **Kodak** | Portra 160 / 400 / 800, Gold 200, Ultra Max 400, Color Plus 200, Ektar 100, Ektachrome E100, Kodachrome 64, Vision3 500T, Vision 200T (Asteroid City), Tri-X 400, Tri-X 1600 (pushed), T-Max |
-| **Cine** | Cinestill 50D, Cinestill 800T, Classic Cinema, Rec709 Video |
-| **Ricoh GR** | Positive Film, Negative Film, Bleach Bypass, Retro, Cross Process, Hi-Contrast B&W, Hard Monotone, Soft Monotone |
-| **Leica** | Contemporary, Classic, Eternal, Monochrom |
-| **Hasselblad** | HNCS Natural |
-| **Canon / Nikon** | Canon Standard / Portrait / Faithful, Nikon Flat / Vivid |
-| **Panasonic / Olympus** | L.Monochrome D, L.ClassicNeo, Pop Art, Pale & Light |
-| **Other stocks** | Agfa Vista 200, Agfa Ultra 100, Polaroid / Instax |
-| **Ilford** | HP5, FP4, Delta 100, Delta 3200, Pan F 50 |
+| **Camera** | Factory (the camera's own look) |
+| **Color Film** | Portra 400, Gold 200, Ektar 100, Cinestill 800T, Classic Chrome, Classic Neg, Velvia, Eterna |
+| **B&W Film** | Tri-X 400, HP5, Acros |
+| **Pic Profiles** | S-Log2, S-Log3 Cine, S-Log3, ITU709, HLG, Movie, Still, Cine1–4, ITU709(800%) |
 
-**[See every recipe on the same subject →](https://recipelab.io/recipes)** — 77 frames, one scene, one
-exposure, straight out of the camera.
-
-Recipes marked **JPEG only** in the app (Acros +R, Tri-X 1600, GR Retro, GR Hi-Contrast B&W, Sony SH, Polaroid) are
-built on a Picture Effect because, against the reference frames, its tone
-curve gets closer than Creative Style can; everything else stays Creative Style on purpose.
-
-Not included: V-Log, Blackmagic Film, Cinelike D and tinted black & white (selenium, cyanotype). Sony's camcorder
-*Cinematone* gamma exists in the firmware but the A6000's camera layer neither lists nor accepts it. S-Log is not a
-setting the camera can store either; see [Picture profiles](#picture-profiles) for how the app adds it.
+Every film look is a picture profile underneath: pick it, then change its GAMMA and the chips after it to make it your
+own (see [Picture profiles](#picture-profiles)). The B&W looks also set the camera's B&W style, so they stay black and
+white everywhere.
 
 ## Compatibility
 

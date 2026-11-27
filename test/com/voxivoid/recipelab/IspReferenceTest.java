@@ -41,9 +41,10 @@ class IspReferenceTest {
             assertEquals(want, got, CODE_TOLERANCE, f[1] + " at reflectance " + r);
             seen[curve]++;
         }
-        // Sony's tables have no formula for colour-science to compute; IspProfilesTest checks them against the firmware's
+        // Sony's tables have no formula for colour-science to compute; IspProfilesTest checks them against the firmware's.
+        // The film curves are shapes tuned by eye, with no published reference either
         for (int c = 1; c < IspProfiles.CURVES; c++)
-            assertEquals(!IspProfiles.isTable(c), seen[c] > 200, IspProfiles.CURVE_CODES[c] + ": " + seen[c] + " rows");
+            assertEquals(!IspProfiles.isTable(c) && !IspProfiles.isFilm(c), seen[c] > 200, IspProfiles.CURVE_CODES[c] + ": " + seen[c] + " rows");
     }
 
     @Test void theHlgWhiteIsBt2408s() {
@@ -63,6 +64,6 @@ class IspReferenceTest {
                 assertEquals(Double.parseDouble(f[2 + i]), m[i / 3][i % 3], MATRIX_TOLERANCE, f[1] + " entry " + i);
             seen++;
         }
-        assertEquals(IspProfiles.GAMUTS, seen, "every colour mode has a reference");
+        assertEquals(IspProfiles.FILM_COLOR, seen, "every published colour mode has a reference; the film colours have none");
     }
 }

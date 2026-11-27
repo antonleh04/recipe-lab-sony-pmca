@@ -22,17 +22,83 @@ final class IspProfiles {
     private IspProfiles() {}
 
     // ------------------------------------------------------------ the look: every parameter a profile recipe holds
-    /** gamma curves; OFF is no profile at all (the camera's own look). From MOVIE on, a curve is a firmware table. */
-    static final int OFF = 0, SLOG2 = 1, SLOG3 = 2, ITU709 = 3, HLG = 4,
-            MOVIE = 5, STILL = 6, CINE1 = 7, CINE2 = 8, CINE3 = 9, CINE4 = 10, ITU709_800 = 11, CURVES = 12;
-    /** the file's spelling of each curve (frozen) and what the chip shows (canonical names, no language translates them) */
-    static final String[] CURVE_CODES = { "off", "s-log2", "s-log3", "itu709", "hlg",
-            "movie", "still", "cine1", "cine2", "cine3", "cine4", "itu709-800" };
-    private static final String[] CURVE_LABEL = { null, "S-Log2", "S-Log3", "ITU709", "HLG",
-            "Movie", "Still", "Cine1", "Cine2", "Cine3", "Cine4", "ITU709(800%)" };
+    // ------------------------------------------------------------ film stocks: a characteristic curve and a colour matrix each
+    /**
+     * A film look for the image processor: its tone curve, drawn like a film's characteristic curve in stops around
+     * 18% grey, and its colour, as where each of the three primaries moves to. Both are only shapes, tuned by eye against
+     * photos of the stock; neither is a measurement of the film. Values are 10-bit code values (the gamma table's output).
+     *
+     * Curve: a print's S-curve, in display light. 18% grey comes out at code {@code grey} (the camera's own Still curve:
+     * 429); {@code contrast} is how many stops the print moves for each stop of the scene there (Still: about 1.5, a
+     * slide film more, a cine negative less). Towards the shadows it settles on {@code black} (lifted for a faded
+     * negative, 0 for a slide), towards the highlights on {@code white}, which it only ever approaches: the shoulder.
+     *
+     * Colour: for red, green and blue, {@code hue} turns the primary about the grey axis in degrees (positive: red
+     * towards yellow, green towards cyan, blue towards magenta) and {@code sat} scales its colour (1 leaves it). White
+     * stays white. {@code mono}, when set, replaces all of it with one luminance mix, the film's colour sensitivity.
+     */
+    static final class Film {
+        final String code, label;
+        final double black, grey, white, contrast;
+        final double[] hue, sat, mono;
+        Film(String code, String label, double black, double grey, double white, double contrast, double[] hue, double[] sat) {
+            this(code, label, black, grey, white, contrast, hue, sat, null);
+        }
+        Film(String code, String label, double black, double grey, double white, double contrast, double[] mono) {
+            this(code, label, black, grey, white, contrast, new double[3], new double[] { 1, 1, 1 }, mono);
+        }
+        private Film(String code, String label, double black, double grey, double white, double contrast, double[] hue, double[] sat, double[] mono) {
+            this.code = code; this.label = label; this.black = black; this.grey = grey; this.white = white; this.contrast = contrast;
+            this.hue = hue; this.sat = sat; this.mono = mono;
+        }
+    }
 
-    /** colour modes (gamuts): CAMERA keeps the camera's colour (BT.709), Sony's "ITU709 Matrix" */
-    static final int CAMERA = 0, SGAMUT3 = 1, SGAMUT3_CINE = 2, BT2020 = 3, GAMUTS = 4;
+    private static double[] v(double r, double g, double b) { return new double[] { r, g, b }; }
+
+    /**
+     * The stocks, in the order the chips step them. Their codes are what a recipe file says (frozen once released); a
+     * new one goes at the end. Starting points from the stocks' published character, to be tuned on the camera.
+     */
+    static final Film[] FILMS = {
+        //        code                label              black grey  white  contrast  hue (R, G, B)     sat (R, G, B)
+        new Film("portra-400",       "Portra 400",       28, 445, 1000, 1.25, v(4, -8, -6),     v(0.92, 0.80, 0.85)),
+        new Film("gold-200",         "Gold 200",         18, 450, 1010, 1.40, v(6, -14, -8),    v(1.10, 0.95, 0.85)),
+        new Film("ektar-100",        "Ektar 100",         6, 430, 1020, 1.60, v(2, -4, -8),     v(1.20, 1.10, 1.20)),
+        new Film("cinestill-800t",   "Cinestill 800T",   22, 435, 1005, 1.40, v(0, 8, -4),      v(1.10, 0.85, 1.00)),
+        new Film("classic-chrome",   "Classic Chrome",   10, 420, 1000, 1.60, v(2, -6, -10),    v(0.80, 0.70, 0.60)),
+        new Film("classic-negative", "Classic Neg",      14, 425, 1000, 1.65, v(-4, 14, -12),   v(1.00, 0.80, 0.85)),
+        new Film("velvia",           "Velvia",            0, 410, 1023, 1.85, v(-2, 4, 4),      v(1.35, 1.30, 1.30)),
+        new Film("eterna",           "Eterna",           24, 435,  990, 1.15, v(2, 6, -4),      v(0.75, 0.70, 0.75)),
+        new Film("tri-x-400",        "Tri-X 400",         6, 420, 1015, 1.70, v(0.27, 0.62, 0.11)),
+        new Film("hp5",              "HP5",              18, 435, 1005, 1.40, v(0.30, 0.60, 0.10)),
+        new Film("acros",            "Acros",             4, 415, 1020, 1.60, v(0.25, 0.65, 0.10)),
+    };
+
+    /** gamma curves; OFF is no profile at all (the camera's own look). From MOVIE on, a curve is a firmware table; from FILM, a film stock's. */
+    static final int OFF = 0, SLOG2 = 1, SLOG3 = 2, ITU709 = 3, HLG = 4,
+            MOVIE = 5, STILL = 6, CINE1 = 7, CINE2 = 8, CINE3 = 9, CINE4 = 10, ITU709_800 = 11, FILM = 12, CURVES = FILM + FILMS.length;
+    /** the file's spelling of each curve (frozen) and what the chip shows (canonical names, no language translates them) */
+    static final String[] CURVE_CODES = withFilms(new String[] { "off", "s-log2", "s-log3", "itu709", "hlg",
+            "movie", "still", "cine1", "cine2", "cine3", "cine4", "itu709-800" }, true);
+    private static final String[] CURVE_LABEL = withFilms(new String[] { null, "S-Log2", "S-Log3", "ITU709", "HLG",
+            "Movie", "Still", "Cine1", "Cine2", "Cine3", "Cine4", "ITU709(800%)" }, false);
+
+    /** a list of names with each film's code (or label) after it */
+    private static String[] withFilms(String[] base, boolean codes) {
+        String[] out = new String[base.length + FILMS.length];
+        System.arraycopy(base, 0, out, 0, base.length);
+        for (int i = 0; i < FILMS.length; i++) out[base.length + i] = codes ? FILMS[i].code : FILMS[i].label;
+        return out;
+    }
+
+    /** whether a curve is a film stock's */
+    static boolean isFilm(int curve) { return curve >= FILM && curve < CURVES; }
+
+    /** colour modes (gamuts): CAMERA keeps the camera's colour (BT.709), Sony's "ITU709 Matrix"; from FILM_COLOR, a film stock's */
+    static final int CAMERA = 0, SGAMUT3 = 1, SGAMUT3_CINE = 2, BT2020 = 3, FILM_COLOR = 4, GAMUTS = FILM_COLOR + FILMS.length;
+
+    /** whether a colour mode is a film stock's */
+    static boolean isFilmColor(int gamut) { return gamut >= FILM_COLOR && gamut < GAMUTS; }
 
     /**
      * The colour mode a curve is published with, as the built-in Pic Profiles pair them: what changing GAMMA sets. Any
@@ -43,7 +109,7 @@ final class IspProfiles {
             case SLOG2: return SGAMUT3;
             case SLOG3: return SGAMUT3_CINE;
             case HLG: return BT2020;
-            default: return CAMERA;
+            default: return isFilm(curve) ? FILM_COLOR + curve - FILM : CAMERA;
         }
     }
 
@@ -58,8 +124,12 @@ final class IspProfiles {
     static int storedCurve(int curve) { return curve >= STORED_RETIRED_CURVE ? curve + 1 : curve; }
     /** the curve of a saved number; the retired one is {@link #OFF} */
     static int curveFromStored(int n) { return n == STORED_RETIRED_CURVE ? OFF : n > STORED_RETIRED_CURVE ? n - 1 : n; }
-    static final String[] GAMUT_CODES = { "camera", "s-gamut3", "s-gamut3-cine", "bt2020" };
-    private static final String[] GAMUT_LABEL = { "ITU709 Matrix", "S-Gamut3", "S-Gamut3.Cine", "BT.2020" };
+    /** the number a saved look keeps for a colour mode: the film colours step over the retired gamut's */
+    static int storedGamut(int gamut) { return gamut >= STORED_RETIRED_GAMUT ? gamut + 1 : gamut; }
+    /** the colour mode of a saved number; the retired one is {@link #CAMERA} */
+    static int gamutFromStored(int n) { return n == STORED_RETIRED_GAMUT ? CAMERA : n > STORED_RETIRED_GAMUT ? n - 1 : n; }
+    static final String[] GAMUT_CODES = withFilms(new String[] { "camera", "s-gamut3", "s-gamut3-cine", "bt2020" }, true);
+    private static final String[] GAMUT_LABEL = withFilms(new String[] { "ITU709 Matrix", "S-Gamut3", "S-Gamut3.Cine", "BT.2020" }, false);
 
     /** black gamma ranges: the share of the output it reshapes, as Sony's Narrow / Middle / Wide */
     static final int NARROW = 0, MIDDLE = 1, WIDE = 2;
@@ -218,7 +288,28 @@ final class IspProfiles {
     private static final int[][] TABLES = { MOVIE_TABLE, STILL_TABLE, CINE1_TABLE, CINE2_TABLE, CINE3_TABLE, CINE4_TABLE, ITU709_800_TABLE };
 
     /** whether a curve is one of Sony's tables rather than a published formula */
-    static boolean isTable(int curve) { return curve >= MOVIE && curve < CURVES; }
+    static boolean isTable(int curve) { return curve >= MOVIE && curve < FILM; }
+
+    /** the display gamma the film curve's light is encoded with into code values */
+    static final double DISPLAY_GAMMA = 2.2;
+    static double displayLight(double code) { return Math.pow(Math.max(0, code) / 1023, DISPLAY_GAMMA); }
+    static double displayCode(double light) { return 1023 * Math.pow(Math.max(0, light), 1 / DISPLAY_GAMMA); }
+
+    /**
+     * A film's curve at a scene reflectance, 10-bit. In stops from grey, x, the print's light is
+     * {@code black + (white - black) / (1 + e^(-k (x - x0)))}: a logistic, whose x0 puts grey where {@code grey} says
+     * and whose k gives it {@code contrast} there. Shadows fall away at about that contrast until the black floor holds
+     * them; highlights roll off into white. The light is then encoded at {@link #DISPLAY_GAMMA}.
+     */
+    static double filmCode(Film f, double r) {
+        if (r <= 0) return f.black;
+        double lb = displayLight(f.black), l0 = displayLight(f.grey), span = displayLight(f.white) - lb;
+        double s0 = (l0 - lb) / span;                                   // where grey sits on the logistic
+        double k = f.contrast * l0 * Math.log(2) / (span * s0 * (1 - s0));
+        double x0 = Math.log(1 / s0 - 1) / k;
+        double x = Math.log(r / 0.18) / Math.log(2);
+        return displayCode(lb + span / (1 + Math.exp(-k * (x - x0))));
+    }
 
     /** a table curve between its knots: linear, as the ISP interpolates; held flat before the first knot and after the last */
     static double tableCode(int[] t, double r) {
@@ -238,6 +329,7 @@ final class IspProfiles {
             case HLG: return hlg(r * HLG_WHITE) * 1023;
             default:
                 if (isTable(curve)) return tableCode(TABLES[curve - MOVIE], r);
+                if (isFilm(curve)) return filmCode(FILMS[curve - FILM], r);
                 throw new IllegalArgumentException("curve " + curve);
         }
     }
@@ -324,8 +416,39 @@ final class IspProfiles {
         return m;
     }
 
-    /** the matrix from BT.709 RGB to a colour mode's gamut: inv(M_target) · M_709 */
-    static double[][] gamut(int g) { return multiply(inverse(rgbToXyz(primaries(g), D65)), rgbToXyz(P709, D65)); }
+    /** the matrix from BT.709 RGB to a colour mode's gamut: inv(M_target) · M_709; a film's own colour for a film colour mode */
+    static double[][] gamut(int g) {
+        if (isFilmColor(g)) return filmMatrix(FILMS[g - FILM_COLOR]);
+        return multiply(inverse(rgbToXyz(primaries(g), D65)), rgbToXyz(P709, D65));
+    }
+
+    /**
+     * A film's colour as a matrix on linear BT.709 RGB. Each primary keeps its luminance (BT.709's weights) and has its
+     * colour, what is left of it, turned by its {@code hue} and scaled by its {@code sat}; that gives the matrix's
+     * columns. The columns are then scaled so that white still comes out white. A black-and-white film is its
+     * luminance mix in every row.
+     */
+    static double[][] filmMatrix(Film f) {
+        if (f.mono != null) return new double[][] { f.mono.clone(), f.mono.clone(), f.mono.clone() };
+        double[] y = luma(CAMERA);
+        double[][] m = new double[3][3];
+        for (int j = 0; j < 3; j++) {
+            double[] chroma = new double[3];
+            for (int i = 0; i < 3; i++) chroma[i] = (i == j ? 1 : 0) - y[j];
+            double[][] turn = rotation(f.hue[j]);
+            for (int i = 0; i < 3; i++) {
+                double c = 0;
+                for (int k = 0; k < 3; k++) c += turn[i][k] * chroma[k];
+                m[i][j] = y[j] + f.sat[j] * c;
+            }
+        }
+        double[][] inv = inverse(m);                                  // column scales that send white to white
+        for (int j = 0; j < 3; j++) {
+            double c = inv[j][0] + inv[j][1] + inv[j][2];
+            for (int i = 0; i < 3; i++) m[i][j] *= c;
+        }
+        return m;
+    }
 
     /**
      * A colour mode's luminance weights: the Y row of its RGB → XYZ matrix, what saturation keeps. Saturation runs on
@@ -345,8 +468,11 @@ final class IspProfiles {
     }
 
     /** colour phase: a rotation of every hue about the grey axis; grey stays grey */
-    static double[][] phase(int steps) {
-        double a = Math.toRadians(steps * PHASE_DEGREES), c = Math.cos(a), s = Math.sin(a) / Math.sqrt(3), k = (1 - c) / 3;
+    static double[][] phase(int steps) { return rotation(steps * PHASE_DEGREES); }
+
+    /** a turn of {@code degrees} about the grey axis: positive takes red towards yellow, green towards cyan, blue towards magenta */
+    static double[][] rotation(double degrees) {
+        double a = Math.toRadians(degrees), c = Math.cos(a), s = Math.sin(a) / Math.sqrt(3), k = (1 - c) / 3;
         return new double[][] { { c + k, k - s, k + s }, { k + s, c + k, k - s }, { k - s, k + s, c + k } };
     }
 

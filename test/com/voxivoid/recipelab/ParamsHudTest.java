@@ -32,14 +32,14 @@ class ParamsHudTest {
 
     @Test void miniPill() {
         int[] cur = factoryRows();
-        int i = indexOf("Kodak Portra 400");
+        int i = indexOf("Portra 400");
         int[] e = staged(Recipes.ALL[i], cur, Q_FINE);
         String pos = Recipes.position(i);
-        assertEquals("Kodak Portra 400   " + (i + 1) + " / 89   · preview", miniLine(Recipes.ALL[i], pos, cur, e, true), "counted as the panel counts");
-        assertEquals("Kodak Portra 400   " + (i + 1) + " / 89   · active", miniLine(Recipes.ALL[i], pos, cur, e, false));
-        i = indexOf("GR Retro"); cur[R_QUAL] = Q_RAW;
-        e = staged(Recipes.ALL[i], cur, Q_RAW);
-        assertEquals("JPEG only  GR Retro   " + (i + 1) + " / 89   · preview   · quality → JPG Fine", miniLine(Recipes.ALL[i], Recipes.position(i), cur, e, true));
+        assertEquals("Portra 400   " + (i + 1) + " / 24   · preview", miniLine(Recipes.ALL[i], pos, cur, e, true), "counted as the panel counts");
+        assertEquals("Portra 400   " + (i + 1) + " / 24   · active", miniLine(Recipes.ALL[i], pos, cur, e, false));
+        Recipes.Recipe retro = recipe("GR Retro"); cur[R_QUAL] = Q_RAW;      // an effect recipe: none ships, the pill still says it
+        e = staged(retro, cur, Q_RAW);
+        assertEquals("JPEG only  GR Retro   2 / 24   · preview   · quality → JPG Fine", miniLine(retro, Recipes.position(1), cur, e, true));
     }
 
     @Test void miniPillOfACustomRecipe() {

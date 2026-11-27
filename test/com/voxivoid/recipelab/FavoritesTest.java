@@ -34,9 +34,9 @@ class FavoritesTest {
     }
 
     @Test void storedByNameInMarkingOrder() {
-        List<Integer> f = favs("Kodak Portra 400", "Velvia", "Acros");
-        assertEquals("Kodak Portra 400|Velvia|Acros", Favorites.encode(f, LIB, ""));
-        assertEquals(f, Favorites.decode("Kodak Portra 400|Velvia|Acros", LIB));
+        List<Integer> f = favs("Portra 400", "Velvia", "Acros");
+        assertEquals("Portra 400|Velvia|Acros", Favorites.encode(f, LIB, ""));
+        assertEquals(f, Favorites.decode("Portra 400|Velvia|Acros", LIB));
     }
 
     @Test void nothingStoredMeansNoFavorites() {
@@ -52,20 +52,20 @@ class FavoritesTest {
 
     @Test void toggleAppendsThenRemoves() {
         List<Integer> f = favs("Velvia");
-        int portra = indexOf("Kodak Portra 400");
+        int portra = indexOf("Portra 400");
         assertTrue(Favorites.toggle(f, portra));
-        assertEquals(favs("Velvia", "Kodak Portra 400"), f, "a new mark goes to the end");
+        assertEquals(favs("Velvia", "Portra 400"), f, "a new mark goes to the end");
         assertFalse(Favorites.toggle(f, indexOf("Velvia")));
-        assertEquals(favs("Kodak Portra 400"), f);
+        assertEquals(favs("Portra 400"), f);
         assertFalse(Favorites.toggle(f, portra));
         assertTrue(f.isEmpty());
     }
 
     @Test void afterRemovalTheHighlightMovesToTheNextOneOrTheNewLast() {
-        List<Integer> f = favs("Velvia", "Acros", "Provia");
+        List<Integer> f = favs("Velvia", "Acros", "Ektar 100");
         Favorites.toggle(f, indexOf("Acros"));          // removed the middle one, position 1
-        assertEquals(indexOf("Provia"), Favorites.afterRemoval(f, 1));
-        Favorites.toggle(f, indexOf("Provia"));         // removed the last one, position 1
+        assertEquals(indexOf("Ektar 100"), Favorites.afterRemoval(f, 1));
+        Favorites.toggle(f, indexOf("Ektar 100"));         // removed the last one, position 1
         assertEquals(indexOf("Velvia"), Favorites.afterRemoval(f, 1));
         Favorites.toggle(f, indexOf("Velvia"));
         assertEquals(-1, Favorites.afterRemoval(f, 0));
@@ -108,7 +108,7 @@ class FavoritesTest {
     @Test void landingOnAGroupHighlightsItsFirstRecipe() {
         List<Integer> f = favs("Acros", "Velvia");
         assertEquals(indexOf("Acros"), Favorites.landing(Favorites.GROUP, f, LIB), "the first marked, not the first in the table");
-        assertEquals(Recipes.GROUP_START[3], Favorites.landing(3, f, LIB));
+        assertEquals(Recipes.GROUP_START[1], Favorites.landing(1, f, LIB));
         assertEquals(-1, Favorites.landing(Favorites.GROUP, new ArrayList<Integer>(), LIB), "nothing to land on: the highlight stays put");
         assertEquals(-1, Favorites.landing(Favorites.CUSTOM, f, LIB), "a Custom group with only its New row previews nothing");
         assertEquals(Library.BASE, Favorites.landing(Favorites.CUSTOM, f, custom("Zed", "Alpha")), "the first custom recipe, A to Z");
@@ -116,12 +116,12 @@ class FavoritesTest {
     }
 
     @Test void nextWalksTheMarkingOrderAndWraps() {
-        List<Integer> f = favs("Acros", "Velvia", "Kodak Gold 200");
+        List<Integer> f = favs("Acros", "Velvia", "Gold 200");
         assertEquals(indexOf("Velvia"), Favorites.next(f, indexOf("Acros"), +1));
-        assertEquals(indexOf("Acros"), Favorites.next(f, indexOf("Kodak Gold 200"), +1));
-        assertEquals(indexOf("Kodak Gold 200"), Favorites.next(f, indexOf("Acros"), -1));
-        assertEquals(indexOf("Acros"), Favorites.next(f, indexOf("Provia"), +1), "an unmarked recipe steps onto the first favorite");
-        assertEquals(indexOf("Acros"), Favorites.next(f, indexOf("Provia"), -1), "backwards too, rather than into the middle of the list");
+        assertEquals(indexOf("Acros"), Favorites.next(f, indexOf("Gold 200"), +1));
+        assertEquals(indexOf("Gold 200"), Favorites.next(f, indexOf("Acros"), -1));
+        assertEquals(indexOf("Acros"), Favorites.next(f, indexOf("Ektar 100"), +1), "an unmarked recipe steps onto the first favorite");
+        assertEquals(indexOf("Acros"), Favorites.next(f, indexOf("Ektar 100"), -1), "backwards too, rather than into the middle of the list");
         assertEquals(-1, Favorites.next(new ArrayList<Integer>(), 0, +1));
     }
 
@@ -148,11 +148,11 @@ class FavoritesTest {
         assertEquals(2, Favorites.groupCount(Favorites.GROUP, f, LIB));
         assertEquals(Recipes.GROUP_COUNT[0], Favorites.groupCount(0, f, LIB));
         assertEquals(indexOf("Acros"), Favorites.recipeAt(Favorites.GROUP, 1, f, LIB));
-        assertEquals(Recipes.GROUP_START[3] + 2, Favorites.recipeAt(3, 2, f, LIB));
+        assertEquals(Recipes.GROUP_START[1] + 2, Favorites.recipeAt(1, 2, f, LIB));
         assertEquals(1, Favorites.positionIn(Favorites.GROUP, indexOf("Acros"), f, LIB));
-        assertEquals(-1, Favorites.positionIn(Favorites.GROUP, indexOf("Provia"), f, LIB));
-        assertEquals(2, Favorites.positionIn(3, Recipes.GROUP_START[3] + 2, f, LIB));
-        assertEquals(-1, Favorites.positionIn(3, Recipes.GROUP_START[0], f, LIB), "a recipe of another brand");
+        assertEquals(-1, Favorites.positionIn(Favorites.GROUP, indexOf("Ektar 100"), f, LIB));
+        assertEquals(2, Favorites.positionIn(1, Recipes.GROUP_START[1] + 2, f, LIB));
+        assertEquals(-1, Favorites.positionIn(1, Recipes.GROUP_START[0], f, LIB), "a recipe of another brand");
     }
 
     @Test void theCustomGroupListsTheCustomRecipesAToZ() {
@@ -163,7 +163,7 @@ class FavoritesTest {
         assertEquals("Beta", lib.get(Favorites.recipeAt(Favorites.CUSTOM, 1, f, lib)).name, "A to Z");
         assertEquals(1, Favorites.positionIn(Favorites.CUSTOM, Library.BASE + 1, f, lib));
         assertEquals(-1, Favorites.positionIn(Favorites.CUSTOM, indexOf("Velvia"), f, lib));
-        assertEquals(-1, Favorites.positionIn(3, Library.BASE, f, lib), "a custom recipe is in no brand");
+        assertEquals(-1, Favorites.positionIn(1, Library.BASE, f, lib), "a custom recipe is in no brand");
         assertFalse(Favorites.hasRecipes(Favorites.CUSTOM, f, LIB), "an empty Custom group has no recipe column, like Favorites");
     }
 
@@ -279,15 +279,15 @@ class FavoritesTest {
     }
 
     @Test void theWheelLoopsThroughTheFavoritesOnly() {
-        List<Integer> f = favs("Acros", "Velvia", "Kodak Gold 200");
+        List<Integer> f = favs("Acros", "Velvia", "Gold 200");
         assertEquals(indexOf("Velvia"), Favorites.wheel(Favorites.GROUP, indexOf("Acros"), +1, f, LIB));
-        assertEquals(indexOf("Acros"), Favorites.wheel(Favorites.GROUP, indexOf("Kodak Gold 200"), +1, f, LIB), "wrapping");
-        assertEquals(indexOf("Kodak Gold 200"), Favorites.wheel(Favorites.GROUP, indexOf("Acros"), -1, f, LIB));
-        assertEquals(indexOf("Acros"), Favorites.wheel(Favorites.GROUP, indexOf("Provia"), +1, f, LIB), "from an unmarked one: the first");
+        assertEquals(indexOf("Acros"), Favorites.wheel(Favorites.GROUP, indexOf("Gold 200"), +1, f, LIB), "wrapping");
+        assertEquals(indexOf("Gold 200"), Favorites.wheel(Favorites.GROUP, indexOf("Acros"), -1, f, LIB));
+        assertEquals(indexOf("Acros"), Favorites.wheel(Favorites.GROUP, indexOf("Ektar 100"), +1, f, LIB), "from an unmarked one: the first");
     }
 
     @Test void theWheelLoopsThroughABrandOnly() {
-        int g = 3, start = Recipes.GROUP_START[g], n = Recipes.GROUP_COUNT[g];
+        int g = 1, start = Recipes.GROUP_START[g], n = Recipes.GROUP_COUNT[g];
         List<Integer> f = new ArrayList<Integer>();
         assertEquals(start + 1, Favorites.wheel(g, start, +1, f, LIB));
         assertEquals(start + n - 1, Favorites.wheel(g, start, -1, f, LIB), "wrapping inside the brand");
@@ -317,7 +317,7 @@ class FavoritesTest {
         assertEquals("2 / 2", Favorites.wheelPosition(Favorites.GROUP, velvia, f, LIB));
         assertEquals(brand + "   " + (velvia - Recipes.GROUP_START[g] + 1) + " / " + Recipes.GROUP_COUNT[g],
                 Favorites.wheelCount(g, velvia, f, LIB));
-        int provia = indexOf("Provia");
+        int provia = indexOf("Ektar 100");
         assertEquals(Recipes.groupLabel(Recipes.ALL[provia].group).toUpperCase() + "   " + Recipes.position(provia),
                 Favorites.wheelCount(Favorites.GROUP, provia, f, LIB), "outside the loop: where it sits among them all");
         assertEquals(Recipes.position(provia), Favorites.wheelPosition(Favorites.GROUP, provia, f, LIB));
@@ -327,7 +327,7 @@ class FavoritesTest {
         for (int g = 0; g < Recipes.GROUPS.length; g++) assertEquals(g, Favorites.wheelGroup(Favorites.wheelKey(g)));
         for (int g : new int[] { Favorites.ALL, Favorites.GROUP, Favorites.CUSTOM })
             assertEquals(g, Favorites.wheelGroup(Favorites.wheelKey(g)));
-        assertEquals("Sony", Favorites.wheelKey(0));
+        assertEquals("Camera", Favorites.wheelKey(0));
         assertEquals(Favorites.ALL, Favorites.wheelGroup(null), "nothing stored: everything, as before");
         assertEquals(Favorites.ALL, Favorites.wheelGroup("A brand long gone"));
     }

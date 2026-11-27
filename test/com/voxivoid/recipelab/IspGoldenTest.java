@@ -49,6 +49,18 @@ class IspGoldenTest {
         { "still-maxup", "still,camera,-15,7,middle,105,-5,32,-7,7" },
         { "itu709-800-maxdown", "itu709-800,s-gamut3,15,-7,wide,75,5,-32,7,-7" },
         { "cine1-scurve", "cine1,camera,0,0,middle,0,0,0,0,3" },
+        { "portra-400", "portra-400,portra-400,0,0,middle,0,0,0,0,0" },
+        { "gold-200", "gold-200,gold-200,0,0,middle,0,0,0,0,0" },
+        { "ektar-100", "ektar-100,ektar-100,0,0,middle,0,0,0,0,0" },
+        { "cinestill-800t", "cinestill-800t,cinestill-800t,0,0,middle,0,0,0,0,0" },
+        { "classic-chrome", "classic-chrome,classic-chrome,0,0,middle,0,0,0,0,0" },
+        { "classic-negative", "classic-negative,classic-negative,0,0,middle,0,0,0,0,0" },
+        { "velvia", "velvia,velvia,0,0,middle,0,0,0,0,0" },
+        { "eterna", "eterna,eterna,0,0,middle,0,0,0,0,0" },
+        { "tri-x-400", "tri-x-400,tri-x-400,0,0,middle,0,0,0,0,0" },
+        { "hp5", "hp5,hp5,0,0,middle,0,0,0,0,0" },
+        { "acros", "acros,acros,0,0,middle,0,0,0,0,0" },
+        { "portra-400-tweaked", "portra-400,portra-400,3,2,wide,95,-1,-6,2,-2" },
     };
 
     /** a look from the file's spelling of it */

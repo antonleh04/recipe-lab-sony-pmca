@@ -66,7 +66,7 @@ class IspProfilesTest {
 
     // ------------------------------------------------------------ Sony's firmware curves
     @Test void aSonyCurveWithNoAdjustmentIsItsTable() {
-        for (int c = IspProfiles.MOVIE; c < IspProfiles.CURVES; c++) {
+        for (int c = IspProfiles.MOVIE; c < IspProfiles.FILM; c++) {
             assertTrue(IspProfiles.isTable(c));
             int[] g = IspProfiles.gamma(new IspProfiles.Look(c, IspProfiles.CAMERA));
             for (int i = 0; i < 96; i++)
@@ -130,7 +130,7 @@ class IspProfilesTest {
     @Test void eachGamutSendsItsOwnPrimariesToItsOwnChannels() {
         // a target primary, as BT.709 RGB, must come out as pure R, G or B of the target: catches a swapped product
         double[][] to709 = IspProfiles.inverse(IspProfiles.rgbToXyz(IspProfiles.P709, IspProfiles.D65));
-        for (int g = 0; g < IspProfiles.GAMUTS; g++) {
+        for (int g = 0; g < IspProfiles.FILM_COLOR; g++) {                // a film colour is no gamut: it moves the primaries on purpose
             double[][] target = IspProfiles.rgbToXyz(IspProfiles.primaries(g), IspProfiles.D65), m = IspProfiles.multiply(IspProfiles.gamut(g), IspProfiles.multiply(to709, target));
             for (int i = 0; i < 3; i++) for (int j = 0; j < 3; j++) assertEquals(i == j ? 1 : 0, m[i][j], 1e-9, "gamut " + g);
         }

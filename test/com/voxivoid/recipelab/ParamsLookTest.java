@@ -139,7 +139,12 @@ class ParamsLookTest {
         assertTrue(Params.lookText(new IspProfiles.Look(IspProfiles.HLG, IspProfiles.BT2020)).startsWith("5,"));
         assertNull(Params.lookFrom("3,4,0,0,1,74,0,0,0,0"), "LogC3 is no profile");
         assertEquals(IspProfiles.MOVIE, Params.lookFrom("6,0,0,0,1,74,0,0,0,0").curve);
-        assertNull(Params.lookFrom("13,0,0,0,1,74,0,0,0,0"), "past the last curve");
+        assertNull(Params.lookFrom((IspProfiles.storedCurve(IspProfiles.CURVES - 1) + 1) + ",0,0,0,1,74,0,0,0,0"), "past the last curve");
+        IspProfiles.Look film = new IspProfiles.Look(IspProfiles.FILM, IspProfiles.FILM_COLOR);
+        assertTrue(Params.lookText(film).startsWith((IspProfiles.FILM + 1) + "," + (IspProfiles.FILM_COLOR + 1) + ","), "film colours step over the retired gamut");
+        assertEquals(film, Params.lookFrom(Params.lookText(film)), "a film look survives its saved text");
+        IspProfiles.Look last = new IspProfiles.Look(IspProfiles.CURVES - 1, IspProfiles.GAMUTS - 1);
+        assertEquals(last, Params.lookFrom(Params.lookText(last)));
         assertEquals(IspProfiles.CAMERA, Params.lookFrom("2,4,0,0,1,74,0,0,0,0").gamut, "ARRI WG3 falls back to the camera's colour");
         assertTrue(Params.retiredLook("3,4,0,0,1,74,0,0,0,0"));
         assertFalse(Params.retiredLook("4,0,0,0,1,74,0,0,0,0"));

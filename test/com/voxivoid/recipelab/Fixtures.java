@@ -11,7 +11,35 @@ import java.util.Map;
 final class Fixtures {
     private Fixtures() {}
 
-    static Recipes.Recipe recipe(String name) { return Recipes.ALL[indexOf(name)]; }
+    /**
+     * A recipe by name: one of the stand-ins below when there is one, else the table's. The stand-ins are recipes the
+     * app no longer ships, kept because they exercise what the settings store can do (a Picture Effect and its option,
+     * colour temperature, DRO levels, every style) and the tests of those paths were written against them.
+     */
+    static Recipes.Recipe recipe(String name) {
+        for (Recipes.Recipe r : STAND_INS) if (r.name.equals(name)) return r;
+        return Recipes.ALL[indexOf(name)];
+    }
+
+    private static final int G = 1, AUTO = 1, K = 14;
+    static final Recipes.Recipe[] STAND_INS = {
+        new Recipes.Recipe(G, "Sony FL (film-like)",               Recipes.NEUTRAL, -3, -1,  0, AUTO, 0,     1,  0),
+        new Recipes.Recipe(G, "Sony SH (soft high-key)",           Recipes.LIGHT,   -2, -2,  0, AUTO, 0,     1,  0,  5,  3, 6),
+        new Recipes.Recipe(G, "Provia",                            Recipes.STD,      1,  0,  0, AUTO, 0,     0,  0,  0,  0, 6),
+        new Recipes.Recipe(G, "Velvia",                            Recipes.VIVID,    3,  2,  0, AUTO, 0,     0,  0),
+        new Recipes.Recipe(G, "Eterna",                            Recipes.NEUTRAL, -3, -2, -1, AUTO, 0,     0,  0,  0, -1, 3),
+        new Recipes.Recipe(G, "Acros +Ye (yellow filter)",         Recipes.MONO,     0,  1,  1, K,    4000,  0,  0),
+        new Recipes.Recipe(G, "Acros +R (red filter)",             Recipes.MONO,     0,  0,  0, K,    2500,  0,  0,  7,  0, 6),
+        new Recipes.Recipe(G, "Acros +G (green filter)",           Recipes.MONO,     0,  1,  1, K,    5600,  0,  4),
+        new Recipes.Recipe(G, "Kodak Portra 400",                  Recipes.PORTRAIT,-1, -1,  0, AUTO, 0,     3,  1,  0,  2, 6),
+        new Recipes.Recipe(G, "Kodak Gold 200",                    Recipes.STD,      2,  1,  0, AUTO, 0,     3,  1,  0,  1, 6),
+        new Recipes.Recipe(G, "Kodak Vision3 500T (daylight)",     Recipes.NEUTRAL, -1,  0,  0, K,    3200,  0,  0,  0,  1, 3),
+        new Recipes.Recipe(G, "Kodak Vision 200T (Asteroid City)", Recipes.NEUTRAL, -2, -3,  0, K,    5000,  2,  3,  0,  1, 3),
+        new Recipes.Recipe(G, "Cinestill 50D (Blue Velvet)",       Recipes.STD,     -2, -1,  0, K,    5500, -1, -1),
+        new Recipes.Recipe(G, "Cinestill 800T",                    Recipes.NEUTRAL,  0,  0,  0, K,    3200,  0, -1,  0,  1, 6),
+        new Recipes.Recipe(G, "Rec709 Video (flat-ish)",           Recipes.NEUTRAL, -2, -2,  0, AUTO, 0,     0,  0,  0,  0, 5),
+        new Recipes.Recipe(G, "GR Retro",                          Recipes.STD,     -3, -1,  0, AUTO, 0,     3, -1,  4,  0, 6),
+    };
 
     static int indexOf(String name) {
         for (int i = 0; i < Recipes.ALL.length; i++) if (Recipes.ALL[i].name.equals(name)) return i;

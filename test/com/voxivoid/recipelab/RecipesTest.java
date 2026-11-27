@@ -16,7 +16,7 @@ import org.junit.jupiter.api.Test;
 class RecipesTest {
 
     @Test void hasTheDocumentedNumberOfRecipes() {
-        assertEquals(89, Recipes.ALL.length,
+        assertEquals(24, Recipes.ALL.length,
                 "README.md, CLAUDE.md, docs/DEVELOPMENT.md and docs/FAQ.md quote the recipe count -- update them together with this number");
     }
 
@@ -45,7 +45,7 @@ class RecipesTest {
         }
         assertEquals(Recipes.LISTED, total, "every recipe is listed");
         assertEquals(Recipes.ALL.length, Recipes.LISTED);
-        assertEquals(Recipes.FACTORY, Recipes.GROUP_START[Recipes.ALL[Recipes.FACTORY].group], "Sony's list starts on the factory look");
+        assertEquals(Recipes.FACTORY, Recipes.GROUP_START[Recipes.ALL[Recipes.FACTORY].group], "the Camera group starts on the factory look");
     }
 
     @Test void theFirstRecipeIsTheFactoryLook() {
@@ -217,9 +217,8 @@ class RecipesTest {
         assertEquals(Recipes.FACTORY, Recipes.next(last, +1), "wraps past the end onto the factory look, a recipe like the others");
         assertEquals(last, Recipes.next(Recipes.FACTORY, -1), "and back the other way");
         assertEquals(1, Recipes.next(Recipes.FACTORY, +1));
-        int sony = Recipes.ALL[Recipes.FACTORY].group, n = Recipes.GROUP_COUNT[sony];
-        assertEquals(1, Recipes.nextInGroup(Recipes.FACTORY, +1));
-        assertEquals(n - 1, Recipes.nextInGroup(Recipes.FACTORY, -1), "the factory look is the first of Sony's list");
+        assertEquals(1, Recipes.GROUP_COUNT[Recipes.ALL[Recipes.FACTORY].group], "the factory look is the Camera group on its own");
+        assertEquals(Recipes.FACTORY, Recipes.nextInGroup(Recipes.FACTORY, +1));
     }
 
     @Test void oneTurnOfTheWheelVisitsEveryRecipeOnce() {
@@ -231,24 +230,24 @@ class RecipesTest {
     }
 
     @Test void thePanelCountsTheWholeList() {
-        assertEquals("1 / 89", Recipes.position(Recipes.FACTORY));
-        assertEquals("2 / 89", Recipes.position(1));
-        assertEquals("89 / 89", Recipes.position(Recipes.ALL.length - 1));
+        assertEquals("1 / 24", Recipes.position(Recipes.FACTORY));
+        assertEquals("2 / 24", Recipes.position(1));
+        assertEquals("24 / 24", Recipes.position(Recipes.ALL.length - 1));
     }
 
     @Test void nextGroupStartLandsOnTheFirstRecipeOfTheNeighbouringBrand() {
-        int sony = 0, lastBrand = Recipes.GROUPS.length - 1;
-        assertEquals(Recipes.GROUP_START[1], Recipes.nextGroupStart(Recipes.GROUP_START[sony] + 3, +1));
-        assertEquals(Recipes.GROUP_START[lastBrand], Recipes.nextGroupStart(sony, -1));
-        assertEquals(Recipes.FACTORY, Recipes.nextGroupStart(Recipes.GROUP_START[lastBrand] + 1, +1), "Sony's first recipe, the factory look");
+        int camera = 0, lastBrand = Recipes.GROUPS.length - 1;
+        assertEquals(Recipes.GROUP_START[2], Recipes.nextGroupStart(Recipes.GROUP_START[1] + 3, +1));
+        assertEquals(Recipes.GROUP_START[lastBrand], Recipes.nextGroupStart(camera, -1));
+        assertEquals(Recipes.FACTORY, Recipes.nextGroupStart(Recipes.GROUP_START[lastBrand] + 1, +1), "the Camera group: the factory look");
     }
 
     @Test void nextInGroupWrapsInsideTheBrand() {
-        int start = Recipes.GROUP_START[0], n = Recipes.GROUP_COUNT[0];
+        int start = Recipes.GROUP_START[1], n = Recipes.GROUP_COUNT[1];
         assertEquals(start + 1, Recipes.nextInGroup(start, +1));
         assertEquals(start, Recipes.nextInGroup(start + n - 1, +1));
         assertEquals(start + n - 1, Recipes.nextInGroup(start, -1));
-        int solo = indexOf("Hasselblad HNCS Natural");
+        int solo = Recipes.FACTORY;
         assertEquals(1, Recipes.GROUP_COUNT[Recipes.ALL[solo].group]);
         assertEquals(solo, Recipes.nextInGroup(solo, +1));
         assertEquals(solo, Recipes.nextInGroup(solo, -1));
